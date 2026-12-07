@@ -858,7 +858,6 @@
     <string name="home_no_printer">No printer selected</string>
     <string name="home_recent">Recently opened</string>
     <string name="home_cost_calculator_hint">Enter material, time and energy costs in the printer settings to estimate a print price.</string>
-    <string name="close">Close</string>
     <string name="models_downloading">Downloading %1$s…</string>
     <string name="models_infinite_scroll">Infinite scroll</string>
     <string name="adblock_toggle">Block ads</string>

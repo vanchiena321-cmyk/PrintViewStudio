@@ -86,7 +86,7 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
     val restoreBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) { restoreFrom = uri; dialog = "backup_import" } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            // Collapsed by default (user 2026-10-28): File on the Prepare top bar has the same list; this stays as a fallback.
+            app.orcaandroid.ui.PrintViewHomePanel(vm) (user 2026-10-28): File on the Prepare top bar has the same list; this stays as a fallback.
             if (state.chrome.recents.isNotEmpty()) Section(stringResource(R.string.recent), summary = state.chrome.recents.size.coerceAtMost(10).toString()) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(vertical = 4.dp)) { state.chrome.recents.take(10).forEach { r -> RecentRow(r, { vm.files.openRecent(r) }) { vm.files.removeRecent(r) } } }

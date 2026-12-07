@@ -19,7 +19,7 @@
     <string name="add_svg">SVG</string>
     <string name="add_text">Text</string>
     <string name="api_key">API key / password</string>
-    <string name="app_name">OrcaStudio-Android</string>
+    <string name="app_name">PrintView Studio</string>
     <string name="appearance">Appearance</string>
     <string name="apply">Apply</string>
     <string name="apply_n_printers">Apply (%d printers)</string>

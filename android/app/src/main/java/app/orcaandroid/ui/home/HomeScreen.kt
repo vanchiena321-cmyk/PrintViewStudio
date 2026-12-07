@@ -55,6 +55,8 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
         if (it.isNotEmpty()) vm.files.openModels(it)
     }
     var calculator by remember { mutableStateOf(false) }
+    var confirmNew by remember { mutableStateOf(false) }
+    fun newProject() { vm.files.newProject(); vm.setScreen(Screen.PREPARE) }
     LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Navy), shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
@@ -65,7 +67,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
                     Spacer(Modifier.height(20.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FilledTonalButton(onClick = { open.launch(arrayOf("*/*")) }) { Icon(Icons.Default.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_open_model)) }
-                        FilledTonalButton(onClick = { vm.files.newProject() }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_new_project)) }
+                        FilledTonalButton(onClick = { if (!state.workspace.scene.isEmpty || state.workspace.projectDirty) confirmNew = true else newProject() }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_new_project)) }
                     }
                 }
             }
@@ -85,12 +87,25 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
                 }
             }
         }
+        item { app.orcaandroid.ui.studio.StudioBetaPanel(state, vm) }
+        item { FilledTonalButton(onClick = { vm.setScreen(Screen.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tab_device)) } }
         if (state.chrome.recents.isNotEmpty()) item { Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         items(state.chrome.recents.take(6), key = { it.uri }) { recent ->
             Card(Modifier.fillMaxWidth().clickable { vm.files.openRecent(recent) }) { Text(recent.name, Modifier.padding(16.dp), maxLines = 1) }
         }
     }
-    if (calculator) CostDialog { calculator = false }
+    if (calculator) {
+        androidx.compose.material3.AlertDialog(onDismissRequest = { calculator = false },
+            title = { Text(stringResource(R.string.home_cost_calculator)) },
+            text = { app.orcaandroid.ui.PrintViewCostButton(state.slicing.shownResult?.filamentGrams, state.slicing.shownResult?.printTimeSeconds) },
+            confirmButton = { TextButton(onClick = { calculator = false }) { Text(stringResource(R.string.close)) } })
+    }
+    if (confirmNew) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmNew = false },
+        title = { Text(stringResource(R.string.new_project)) },
+        text = { Text(stringResource(R.string.discard_changes)) },
+        confirmButton = { TextButton(onClick = { confirmNew = false; newProject() }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = { confirmNew = false }) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable private fun HomeActionCard(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {

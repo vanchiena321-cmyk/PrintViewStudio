@@ -121,6 +121,7 @@ app.orcaandroid.ui.PrintViewCostButton(
     result.filamentGrams.toDouble(),
     result.printTimeSeconds.toDouble()
 )
+        app.orcaandroid.ui.studio.StudioBetaPanel(state, vm, fromPreview = true)
         Actions(state, vm, result)
         if (state.slicing.preview.showGcode) GcodeView(state, result)
         Legend(state, vm, result)

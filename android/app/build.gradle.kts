@@ -10,50 +10,64 @@ plugins {
 val orcaBuildRoot = rootProject.extra["orcaBuildRoot"] as String
 val orcaSrc = rootProject.file("../src-orca")
 
-// Upstream OrcaSlicer version and commit, shown in the app's about section (see UPSTREAM.md).
+// Upstream OrcaSlicer version and commit.
 val orcaVersion: String = Regex("""SoftFever_VERSION\s+"([^"]+)"""")
     .find(File(orcaSrc, "version.inc").takeIf { it.exists() }?.readText().orEmpty())?.groupValues?.get(1) ?: "unknown"
+
 val orcaCommit: String = providers.exec {
     commandLine("git", "-C", orcaSrc.path, "rev-parse", "HEAD")
     isIgnoreExitValue = true
 }.standardOutput.asText.get().trim().ifEmpty { "unknown" }
+
 val sourceUrl: String = providers.gradleProperty("orca.sourceUrl")
     .getOrElse("https://github.com/vanchiena321-cmyk/PrintViewStudio")
 
-// Release signing: android/key.properties (storeFile, storePassword, keyAlias, keyPassword), never
-// committed. Without it, release builds are signed with the debug key.
+// Release signing configuration.
+// Never commit key.properties or keystore files.
 val keystoreProperties = Properties().apply {
-    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    rootProject.file("key.properties")
+        .takeIf { it.exists() }
+        ?.inputStream()
+        ?.use { load(it) }
 }
 
 android {
     namespace = "app.orcaandroid"
+
     compileSdk {
-        version = release(37) { minorApiLevel = 2 }
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
-    // Same NDK as CI (NDK_VERSION in .github/workflows/android-apk.yml).
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        // Own id so this build installs next to (and never collides with) cl1x's signed Orca-Android.
         applicationId = "com.printviewstudio.app"
+
         minSdk = 29
         targetSdk = 36
+
         versionCode = 9
-        // CI builds carry their run number ("0.1.2-r23", as the APK file name), so About tells test builds apart.
-        versionName = "0.9.0" = "0.1.2" + providers.environmentVariable("GITHUB_RUN_NUMBER").map { "-r$it" }.getOrElse("")
-        // The native core is only built for arm64.
-        ndk { abiFilters += "arm64-v8a" }
+        versionName = "0.9.0"
+
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+
         buildConfigField("String", "ORCA_VERSION", "\"$orcaVersion\"")
         buildConfigField("String", "ORCA_COMMIT", "\"$orcaCommit\"")
         buildConfigField("String", "SOURCE_URL", "\"$sourceUrl\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         create("release") {
-            keystoreProperties.getProperty("storeFile")?.let { storeFile = rootProject.file(it) }
+            keystoreProperties.getProperty("storeFile")?.let {
+                storeFile = rootProject.file(it)
+            }
+
             storePassword = keystoreProperties.getProperty("storePassword")
             keyAlias = keystoreProperties.getProperty("keyAlias")
             keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -62,16 +76,27 @@ android {
 
     buildTypes {
         release {
-            // Never fall back to the debug key for a build that ships from main.
-            if (System.getenv("GITHUB_REF") == "refs/heads/main" && keystoreProperties.isEmpty) {
+            // Require a release signing key on the main branch.
+            if (
+                System.getenv("GITHUB_REF") == "refs/heads/main" &&
+                keystoreProperties.isEmpty
+            ) {
                 throw GradleException("release key missing on main")
             }
+
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName(if (keystoreProperties.isEmpty) "debug" else "release")
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+
+            signingConfig = signingConfigs.getByName(
+                if (keystoreProperties.isEmpty) "debug" else "release"
+            )
         }
+
         debug {
-            // Installs next to a release build.
             applicationIdSuffix = ".debug"
         }
     }
@@ -80,31 +105,39 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
     }
+
     androidResources {
-        // The vendor archives are already deflated.
         noCompress += "zip"
     }
 }
 
 kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
-}
-
-// Recomposition audit (docs/PERFORMANCE.md): `-Porca.composeReports=true` writes the Compose
-// compiler's stability reports and metrics to <build>/compose-reports.
-if (providers.gradleProperty("orca.composeReports").orNull == "true") {
-    composeCompiler {
-        reportsDestination.set(layout.buildDirectory.dir("compose-reports"))
-        metricsDestination.set(layout.buildDirectory.dir("compose-reports"))
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
-/** Runs android/scripts/pack_resources.py to turn src-orca/resources into app assets. */
+// Optional Compose compiler reports.
+if (providers.gradleProperty("orca.composeReports").orNull == "true") {
+    composeCompiler {
+        reportsDestination.set(
+            layout.buildDirectory.dir("compose-reports")
+        )
+
+        metricsDestination.set(
+            layout.buildDirectory.dir("compose-reports")
+        )
+    }
+}
+
+// Pack OrcaSlicer resources into Android assets.
 abstract class PackOrcaAssets : DefaultTask() {
+
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val resources: ConfigurableFileCollection
@@ -119,7 +152,6 @@ abstract class PackOrcaAssets : DefaultTask() {
     @get:InputFile
     abstract val script: RegularFileProperty
 
-    /** The Python to run it with (`orca.python`, e.g. `python` on Windows, where `python3` is a Store stub). */
     @get:Input
     abstract val python: Property<String>
 
@@ -132,84 +164,160 @@ abstract class PackOrcaAssets : DefaultTask() {
     @TaskAction
     fun pack() {
         val out = outputDir.get().asFile
+
         out.deleteRecursively()
+
         execOps.exec {
             commandLine(
-                python.get(), script.get().asFile.path,
-                "--resources", resourcesRoot.get(),
-                "--assets", out.path,
-                "--tab-cpp", tabCpp.get().asFile.path,
+                python.get(),
+                script.get().asFile.path,
+                "--resources",
+                resourcesRoot.get(),
+                "--assets",
+                out.path,
+                "--tab-cpp",
+                tabCpp.get().asFile.path
             )
         }
     }
 }
 
 val packOrcaAssets = tasks.register<PackOrcaAssets>("packOrcaAssets") {
+
     val res = File(orcaSrc, "resources")
+
     resourcesRoot.set(res.path)
-    resources.from(fileTree(res) {
-        include("profiles/**", "info/**", "flush/**", "filament_mixing/**", "printers/**", "custom_gcodes/**", "shapes/**", "calib/**", "handy_models/**",
-            "cert/printer.cer")
-    })
-    script.set(rootProject.file("scripts/pack_resources.py"))
-    python.set(providers.gradleProperty("orca.python").orElse("python3"))
-    tabCpp.set(File(orcaSrc, "src/slic3r/GUI/Tab.cpp"))
-    // No translation catalogs: the app is English only (the 20 desktop .po catalogs were 6.1 MB of the APK).
-    // The layout extractor is a second script the packer runs.
-    inputs.file(rootProject.file("scripts/extract_settings_layout.py"))
+
+    resources.from(
+        fileTree(res) {
+            include(
+                "profiles/**",
+                "info/**",
+                "flush/**",
+                "filament_mixing/**",
+                "printers/**",
+                "custom_gcodes/**",
+                "shapes/**",
+                "calib/**",
+                "handy_models/**",
+                "cert/printer.cer"
+            )
+        }
+    )
+
+    script.set(
+        rootProject.file("scripts/pack_resources.py")
+    )
+
+    python.set(
+        providers.gradleProperty("orca.python").orElse("python3")
+    )
+
+    tabCpp.set(
+        File(orcaSrc, "src/slic3r/GUI/Tab.cpp")
+    )
+
+    inputs.file(
+        rootProject.file("scripts/extract_settings_layout.py")
+    )
 }
 
-/** Copies THIRD_PARTY_NOTICES.md into the assets, where the Open-source licences screen reads it. */
+// Preserve open-source license notices.
 abstract class CopyNotices : DefaultTask() {
-    @get:InputFile abstract val notices: RegularFileProperty
-    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @get:InputFile
+    abstract val notices: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun run() {
-        notices.get().asFile.copyTo(File(outputDir.get().asFile, "THIRD_PARTY_NOTICES.md"), overwrite = true)
+        notices.get().asFile.copyTo(
+            File(
+                outputDir.get().asFile,
+                "THIRD_PARTY_NOTICES.md"
+            ),
+            overwrite = true
+        )
     }
 }
 
-val copyNotices = tasks.register<CopyNotices>("copyThirdPartyNotices") {
-    notices.set(rootProject.file("../THIRD_PARTY_NOTICES.md"))
+val copyNotices = tasks.register<CopyNotices>(
+    "copyThirdPartyNotices"
+) {
+    notices.set(
+        rootProject.file("../THIRD_PARTY_NOTICES.md")
+    )
 }
 
 androidComponents {
     onVariants { variant ->
-        // A generated source directory, so every task that reads the assets (merge, lint) depends on the copy.
-        variant.sources.assets?.addGeneratedSourceDirectory(copyNotices, CopyNotices::outputDir)
-        variant.sources.assets?.addGeneratedSourceDirectory(packOrcaAssets, PackOrcaAssets::outputDir)
-        // android/build.sh stages the stripped liborca_jni.so here.
-        variant.sources.jniLibs?.addStaticSourceDirectory("$orcaBuildRoot/jniLibs")
-        // android/scripts/stage_python.py stages the Python standard library here.
-        variant.sources.assets?.addStaticSourceDirectory("$orcaBuildRoot/python-assets")
-        // CI stages libopenscad.so and OpenSCAD's resources (fonts, MCAD) here when it has them.
-        variant.sources.jniLibs?.addStaticSourceDirectory("$orcaBuildRoot/openscad-jniLibs")
-        variant.sources.assets?.addStaticSourceDirectory("$orcaBuildRoot/openscad-assets")
+
+        // Open-source notices.
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            copyNotices,
+            CopyNotices::outputDir
+        )
+
+        // Printer and filament profiles.
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            packOrcaAssets,
+            PackOrcaAssets::outputDir
+        )
+
+        // Native OrcaSlicer engine.
+        variant.sources.jniLibs?.addStaticSourceDirectory(
+            "$orcaBuildRoot/jniLibs"
+        )
+
+        // Python standard library.
+        variant.sources.assets?.addStaticSourceDirectory(
+            "$orcaBuildRoot/python-assets"
+        )
+
+        // Optional OpenSCAD native engine.
+        variant.sources.jniLibs?.addStaticSourceDirectory(
+            "$orcaBuildRoot/openscad-jniLibs"
+        )
+
+        // OpenSCAD resources.
+        variant.sources.assets?.addStaticSourceDirectory(
+            "$orcaBuildRoot/openscad-assets"
+        )
     }
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+
+    val composeBom = platform(
+        "androidx.compose:compose-bom:2026.09.00"
+    )
+
     implementation(composeBom)
+
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    // xz decoder for the vendor profile archives (assets/vendors/*.zip.xz): -11.6 MB APK for ~30 KB of dex.
+
+    // XZ decoder for printer vendor profiles.
     implementation("org.tukaani:xz:1.10")
 
+    // Unit tests.
     testImplementation("junit:junit:4.13.2")
-    // Real org.json for the JVM tests of the core/ JSON helpers (the stubbed
-    // android.jar org.json throws on every call in plain unit tests).
     testImplementation("org.json:json:20240303")
+
+    // Android instrumented tests.
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("junit:junit:4.13.2")

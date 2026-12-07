@@ -117,6 +117,10 @@ fun PreviewPanel(state: UiState, vm: AppViewModel, wide: Boolean) {
             return@Column
         }
         Summary(state, vm, result)
+app.orcaandroid.ui.PrintViewCostButton(
+    result.filamentGrams.toDouble(),
+    result.printTimeSeconds.toDouble()
+)
         Actions(state, vm, result)
         if (state.slicing.preview.showGcode) GcodeView(state, result)
         Legend(state, vm, result)

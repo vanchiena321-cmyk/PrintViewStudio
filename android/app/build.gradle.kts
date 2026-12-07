@@ -22,6 +22,14 @@ val orcaCommit: String = providers.exec {
 val sourceUrl: String = providers.gradleProperty("orca.sourceUrl")
     .getOrElse("https://github.com/vanchiena321-cmyk/PrintViewStudio")
 
+// Exact application source revision, for the corresponding-source link.
+val appSourceCommit: String = providers.environmentVariable("GITHUB_SHA").orElse(
+    providers.exec {
+        commandLine("git", "-C", rootProject.projectDir.path, "rev-parse", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.map { it.trim() }
+).getOrElse("").takeIf { it.matches(Regex("[0-9a-fA-F]{40}")) } ?: ""
+
 // Release signing configuration.
 // Never commit key.properties or keystore files.
 val keystoreProperties = Properties().apply {
@@ -48,8 +56,8 @@ android {
         minSdk = 29
         targetSdk = 36
 
-        versionCode = 11
-        versionName = "0.10.0"
+        versionCode = 12
+        versionName = "0.11.0"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -58,6 +66,7 @@ android {
         buildConfigField("String", "ORCA_VERSION", "\"$orcaVersion\"")
         buildConfigField("String", "ORCA_COMMIT", "\"$orcaCommit\"")
         buildConfigField("String", "SOURCE_URL", "\"$sourceUrl\"")
+        buildConfigField("String", "APP_SOURCE_COMMIT", "\"$appSourceCommit\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

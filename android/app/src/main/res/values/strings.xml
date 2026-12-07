@@ -4,7 +4,7 @@
     <string name="about_ai">This Android port is an unofficial community project. It is not affiliated with or endorsed by the OrcaSlicer team.</string>
     <string name="about_based_on">Slicing core: OrcaSlicer %1$s (%2$s)</string>
     <string name="about_credit">All the slicing power comes from OrcaSlicer by SoftFever and its community, built on Bambu Studio, PrusaSlicer and Slic3r. Thank you for this outstanding open-source work – please support the original project!</string>
-    <string name="about_license">Licensed under the GNU AGPL-3.0. The source code of this exact build (tag android-v plus the version above) is at the Source code link; it pins OrcaSlicer commit %1$s with the patches in android/patches/src-orca.</string>
+    <string name="about_license">Licensed under the GNU AGPL-3.0. The Source code link points to this build\'s source when its commit is known; it pins OrcaSlicer commit %1$s with the patches in android/patches/src-orca.</string>
     <string name="access_code">Access code</string>
     <string name="adaptive">Adaptive</string>
     <string name="add">Add</string>
@@ -1494,5 +1494,9 @@
     <string name="feature_level_dialog_title">How many tools do you want to see?</string>
     <string name="feature_level_dialog_hint">You can change this later in More &gt; Tools to show.</string>
     <string name="feature_level_continue">Continue</string>
+    <string name="about_tagline">Design · Edit · Slice · 3D print</string>
+    <string name="about_details">Credits and source details</string>
+    <string name="about_details_hide">Hide details</string>
+    <string name="about_engine">Powered by OrcaSlicer · GNU AGPL-3.0</string>
 </resources>
 

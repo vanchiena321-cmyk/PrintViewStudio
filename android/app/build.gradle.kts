@@ -18,7 +18,7 @@ val orcaCommit: String = providers.exec {
     isIgnoreExitValue = true
 }.standardOutput.asText.get().trim().ifEmpty { "unknown" }
 val sourceUrl: String = providers.gradleProperty("orca.sourceUrl")
-    .getOrElse("https://github.com/BaIanced/OrcaStudio-Android")
+    .getOrElse("https://github.com/vanchiena321-cmyk/PrintViewStudio")
 
 // Release signing: android/key.properties (storeFile, storePassword, keyAlias, keyPassword), never
 // committed. Without it, release builds are signed with the debug key.
@@ -37,7 +37,7 @@ android {
 
     defaultConfig {
         // Own id so this build installs next to (and never collides with) cl1x's signed Orca-Android.
-        applicationId = "io.github.baianced.orcastudio_android"
+        applicationId = "com.printviewstudio.app"
         minSdk = 29
         targetSdk = 36
         versionCode = 3

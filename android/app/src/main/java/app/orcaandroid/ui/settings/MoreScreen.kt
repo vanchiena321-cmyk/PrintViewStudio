@@ -646,6 +646,7 @@ private fun About() {
                 TextButton(onClick = { open("https://github.com/OrcaSlicer/OrcaSlicer") }) { Text("OrcaSlicer") }
                 TextButton(onClick = { open("https://www.gnu.org/licenses/agpl-3.0.html") }) { Text("AGPL-3.0") }
             }
+            TextButton(onClick = { open("https://vanchiena321-cmyk.github.io/PrintViewStudio/privacy.html") }) { Text(stringResource(R.string.pv_privacy_policy)) }
             TextButton(onClick = { licenses = true }) { Text(stringResource(R.string.licenses)) }
         }
     }

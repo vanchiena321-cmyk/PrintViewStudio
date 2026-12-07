@@ -1498,5 +1498,6 @@
     <string name="about_details">Credits and source details</string>
     <string name="about_details_hide">Hide details</string>
     <string name="about_engine">Powered by OrcaSlicer · GNU AGPL-3.0</string>
+    <string name="pv_privacy_policy">Privacy policy</string>
 </resources>
 

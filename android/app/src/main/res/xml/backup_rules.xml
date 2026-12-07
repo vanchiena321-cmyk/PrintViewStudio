@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <exclude domain="sharedpref" path="secure_settings.xml" />
+    <exclude domain="sharedpref" path="printview_studio_beta.xml" />
 </full-backup-content>

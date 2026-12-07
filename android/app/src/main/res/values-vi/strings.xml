@@ -765,5 +765,6 @@
     <string name="about_details">Tác giả và thông tin mã nguồn</string>
     <string name="about_details_hide">Ẩn chi tiết</string>
     <string name="about_engine">Sử dụng OrcaSlicer · GNU AGPL-3.0</string>
+    <string name="pv_privacy_policy">Chính sách bảo mật</string>
 </resources>
 

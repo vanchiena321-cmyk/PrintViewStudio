@@ -137,6 +137,11 @@
     <string name="checking_updates">Checking for updates…</string>
     <string name="clear_painting">Clear painting</string>
     <string name="close">Close</string>
+    <string name="home_grams">Material (g)</string>
+    <string name="home_material_cost">Material cost / g</string>
+    <string name="home_hours">Print time (hours)</string>
+    <string name="home_energy_cost">Energy cost / hour</string>
+    <string name="home_total_cost">Estimated total: %.2f</string>
     <string name="color">Color</string>
     <string name="color_in_use">On other slots</string>
     <string name="color_scheme">Color scheme</string>
@@ -842,6 +847,18 @@
     <string name="forward">Forward</string>
     <string name="reload">Reload</string>
     <string name="home">Home</string>
+    <string name="tab_home">Home</string>
+    <string name="home_welcome">Welcome to PrintView Studio</string>
+    <string name="home_tagline">Prepare, edit and slice your 3D models offline.</string>
+    <string name="home_open_model">Open model</string>
+    <string name="home_new_project">New project</string>
+    <string name="home_workspace">3D workspace</string>
+    <string name="home_cost_calculator">Print cost</string>
+    <string name="home_selected_printer">Selected printer</string>
+    <string name="home_no_printer">No printer selected</string>
+    <string name="home_recent">Recently opened</string>
+    <string name="home_cost_calculator_hint">Enter material, time and energy costs in the printer settings to estimate a print price.</string>
+    <string name="close">Close</string>
     <string name="models_downloading">Downloading %1$s…</string>
     <string name="models_infinite_scroll">Infinite scroll</string>
     <string name="adblock_toggle">Block ads</string>
@@ -1479,3 +1496,4 @@
     <string name="feature_level_dialog_hint">You can change this later in More &gt; Tools to show.</string>
     <string name="feature_level_continue">Continue</string>
 </resources>
+

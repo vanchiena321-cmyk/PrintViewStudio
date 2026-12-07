@@ -25,7 +25,7 @@ import app.orcaandroid.net.UsedFilament
 enum class Phase { LOADING, SETUP, READY }
 
 /** Top-level destinations, like the desktop's Prepare / Preview / Device tabs. */
-enum class Screen { PREPARE, PREVIEW, DEVICE, MODELS, MORE }
+enum class Screen { HOME, PREPARE, PREVIEW, DEVICE, MODELS, MORE }
 
 /** The object (and optionally one of its parts) the user works on. */
 data class Selection(val obj: Int, val instance: Int = 0, val volume: Int = -1)
@@ -92,6 +92,7 @@ sealed interface Tool {
  * them; leaving the workspace for another tab clears it, as before.
  */
 fun toolAfterScreenChange(from: Screen, to: Screen, tool: Tool): Tool = when {
+    to == Screen.HOME -> Tool.None
     to == Screen.PREPARE -> tool
     from == Screen.PREPARE && to == Screen.PREVIEW -> tool
     else -> Tool.None
@@ -332,7 +333,7 @@ data class ChromeState(
     val messageAction: MessageAction? = null,
     /** A page the Models tab's browser should open next (e.g. a 3D Filament Profiles print log). */
     val modelsUrl: String? = null,
-    val screen: Screen = Screen.PREPARE,
+    val screen: Screen = Screen.HOME,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = false,
     val themeSpec: app.orcaandroid.core.ThemeSpec = app.orcaandroid.core.ThemeSpec(),
@@ -512,3 +513,4 @@ data class FilamentChoice(val current: List<app.orcaandroid.core.FilamentSlot>, 
 data class Loupe(val x: Float, val y: Float, val point: Vec3?, val snap: String?, val feature: app.orcaandroid.core.SnapFeature? = null,
                  /** What a click here would place (a ring: its centre). */
                  val preview: MeasurePoint? = null)
+

@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PrintView Studio</string>
+    <string name="tab_home">Trang chủ</string>
+    <string name="home_welcome">Chào mừng đến PrintView Studio</string>
+    <string name="home_tagline">Chuẩn bị, chỉnh sửa và slicing mô hình 3D ngoại tuyến.</string>
+    <string name="home_open_model">Mở mô hình</string>
+    <string name="home_new_project">Dự án mới</string>
+    <string name="home_workspace">Không gian 3D</string>
+    <string name="home_cost_calculator">Tính giá in</string>
+    <string name="home_selected_printer">Máy in đang chọn</string>
+    <string name="home_no_printer">Chưa chọn máy in</string>
+    <string name="home_recent">Tệp mở gần đây</string>
+    <string name="home_cost_calculator_hint">Nhập chi phí vật liệu, thời gian và điện năng trong cài đặt máy in để ước tính giá in.</string>
+    <string name="close">Đóng</string>
+    <string name="home_grams">Vật liệu (g)</string>
+    <string name="home_material_cost">Giá vật liệu / g</string>
+    <string name="home_hours">Thời gian in (giờ)</string>
+    <string name="home_energy_cost">Giá điện / giờ</string>
+    <string name="home_total_cost">Tổng ước tính: %.2f</string>
     <string name="tab_prepare">Chuẩn bị</string>
     <string name="tab_preview">Xem trước</string>
     <string name="tab_device">Thiết bị</string>
@@ -59,3 +76,4 @@
     <string name="licenses">Giấy phép mã nguồn mở</string>
     <string name="more">Công cụ</string>
 </resources>
+

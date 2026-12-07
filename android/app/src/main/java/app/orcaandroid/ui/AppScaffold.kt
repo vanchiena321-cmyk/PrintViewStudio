@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Public
@@ -117,10 +118,12 @@ import app.orcaandroid.ui.settings.MoreScreen
 import androidx.compose.ui.graphics.graphicsLayer
 import app.orcaandroid.ui.settings.PrinterSetupScreen
 import app.orcaandroid.ui.settings.SettingsEditor
+import app.orcaandroid.ui.home.HomeScreen
 
 private data class Destination(val screen: Screen, val label: Int, val icon: ImageVector)
 
 private val DESTINATIONS = listOf(
+    Destination(Screen.HOME, R.string.tab_home, Icons.Outlined.Home),
     Destination(Screen.PREPARE, R.string.tab_prepare, Icons.Outlined.ViewInAr),
     Destination(Screen.PREVIEW, R.string.tab_preview, Icons.Outlined.Layers),
     Destination(Screen.DEVICE, R.string.tab_device, Icons.Outlined.Print),
@@ -204,6 +207,7 @@ private fun MainLayout(state: UiState, vm: AppViewModel) {
                 // Fullscreen portrait leaves the camera strip at the top to the 3D view only; the rest keeps clear.
                 val belowHole = Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
                 when (state.chrome.screen) {
+                    Screen.HOME -> Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { HomeScreen(state, vm) }
                     Screen.PREPARE, Screen.PREVIEW -> Workspace(state, vm, wide)
                     Screen.DEVICE -> Themed(Region.DEVICE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { DeviceScreen(state, vm) } }
                     // The Models toolbar uses the camera strip itself (SplitAroundCutout), so no belowHole here.
@@ -753,3 +757,4 @@ private fun FilamentChoiceDialog(choice: FilamentChoice, onAnswer: (mode: String
         }
     }
 }
+

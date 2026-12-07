@@ -48,8 +48,8 @@ android {
         minSdk = 29
         targetSdk = 36
 
-        versionCode = 10
-        versionName = "0.9.1"
+        versionCode = 11
+        versionName = "0.10.0"
 
         ndk {
             abiFilters += "arm64-v8a"
@@ -322,3 +322,4 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("junit:junit:4.13.2")
 }
+

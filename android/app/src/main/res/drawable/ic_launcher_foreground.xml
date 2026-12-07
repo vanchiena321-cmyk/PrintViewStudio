@@ -1,9 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stylised nozzle over a layered print. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M44,26h20v14l-6,8h-8l-6,-8z" />
-    <path android:fillColor="#B2DFDB" android:pathData="M30,62h48v6h-48z" />
-    <path android:fillColor="#E0F2F1" android:pathData="M34,70h40v6h-40z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M38,78h32v6h-32z" />
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:fillColor="#42E8C4"
+        android:pathData="M54,27 L81,42 L54,57 L27,42 Z" />
+
+    <path
+        android:fillColor="#159EAA"
+        android:pathData="M27,42 L54,57 L54,81 L27,66 Z" />
+
+    <path
+        android:fillColor="#5279F5"
+        android:pathData="M54,57 L81,42 L81,66 L54,81 Z" />
+
+    <path
+        android:strokeColor="#10243A"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M29,51 L54,65 L79,51 M29,59 L54,73 L79,59" />
+
 </vector>

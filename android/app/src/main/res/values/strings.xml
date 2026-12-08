@@ -1500,5 +1500,6 @@
     <string name="about_engine">Powered by OrcaSlicer · GNU AGPL-3.0</string>
     <string name="pv_privacy_policy">Privacy policy</string>
     <string name="pv_preset_cost">Preset cost (preset currency)</string>
+    <string name="pv_app_language">App language</string>
 </resources>
 

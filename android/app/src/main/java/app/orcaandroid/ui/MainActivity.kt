@@ -43,6 +43,10 @@ import java.io.File
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(app.orcaandroid.core.AppLanguage.wrap(newBase))
+    }
+
     private val vm: AppViewModel by viewModels()
 
     /** The launcher shortcut "Import": the system picker opened on Downloads. */

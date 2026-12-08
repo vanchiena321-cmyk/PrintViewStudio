@@ -17,3 +17,6 @@ Data is local; uninstall clears app-private workshop data. Export backup before 
 
 ## Currency (0.20.2-beta)
 New workshop data uses USD and two-decimal display. Old schema-1 VND records are detected; back up and enter a user-selected VND-per-USD rate before converting once. Backup and CSV preserve the actual currency until conversion. Existing slicer preset prices are not automatically converted; their preview cost is labeled as preset currency. New backups use schema 2 and are not readable by older builds.
+
+## App language (0.20.3-beta)
+English is the initial app language on Android 10+ even with a Vietnamese device locale. More > App language allows English, Vietnamese and German. On Android 13+ existing explicit platform app language choices are respected. Vietnamese and German translations remain partial where upstream resources are untranslated. Verify first start, update, locale change, rotation and project state on API 29–32 and API 33+.

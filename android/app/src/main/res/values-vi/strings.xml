@@ -767,5 +767,6 @@
     <string name="about_engine">Sử dụng OrcaSlicer · GNU AGPL-3.0</string>
     <string name="pv_privacy_policy">Chính sách bảo mật</string>
     <string name="pv_preset_cost">Chi phí cấu hình (đơn vị theo cấu hình)</string>
+    <string name="pv_app_language">Ngôn ngữ ứng dụng</string>
 </resources>
 

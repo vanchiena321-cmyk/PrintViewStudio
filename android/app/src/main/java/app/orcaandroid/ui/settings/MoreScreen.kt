@@ -86,6 +86,7 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
     val restoreBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) { restoreFrom = uri; dialog = "backup_import" } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AppLanguagePicker()
             app.orcaandroid.ui.PrintViewHomePanel(vm)
             if (state.chrome.recents.isNotEmpty()) Section(stringResource(R.string.recent), summary = state.chrome.recents.size.coerceAtMost(10).toString()) {
                 Card(Modifier.fillMaxWidth()) {
@@ -650,4 +651,31 @@ private fun About() {
             TextButton(onClick = { licenses = true }) { Text(stringResource(R.string.licenses)) }
         }
     }
+}
+
+/** Visible even when the phone uses a different language. */
+@Composable
+private fun AppLanguagePicker() {
+    val context = LocalContext.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val selected = configuration.locales[0].language
+    var open by remember { mutableStateOf(false) }
+    val choices = listOf("en" to "English", "vi" to "Tiếng Việt", "de" to "Deutsch")
+    Entry(stringResource(R.string.pv_app_language), choices.firstOrNull { it.first == selected }?.second ?: selected) { open = true }
+    if (open) AlertDialog(onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.pv_app_language)) },
+        text = {
+            Column {
+                choices.forEach { (tag, label) ->
+                    Row(Modifier.fillMaxWidth().clickable {
+                        open = false
+                        app.orcaandroid.core.AppLanguage.select(context, tag)
+                    }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selected == tag, onClick = null)
+                        Text(label, Modifier.padding(start = 12.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } })
 }

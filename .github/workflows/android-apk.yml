@@ -80,6 +80,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle.kts
+            android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Android NDK ${{ env.NDK_VERSION }}
         run: |
@@ -136,7 +140,19 @@ jobs:
 
       - name: Kotlin compile check (fail fast)
         working-directory: android
-        run: ./gradlew --console=plain -q :app:compileReleaseKotlin
+        run: |
+          set -euo pipefail
+          # Retry dependency resolution once, but do not repeatedly retry source compilation errors.
+          log=$(mktemp)
+          if ./gradlew --console=plain :app:compileReleaseKotlin 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if grep -Eiq "plugin .*was not found|could not resolve|could not get resource|could not (GET|HEAD)|timed out|status code (429|50[0234])" "$log"; then
+            sleep 15
+            ./gradlew --console=plain --refresh-dependencies :app:compileReleaseKotlin
+          else
+            exit 1
+          fi
 
       - name: Unit tests
         working-directory: android

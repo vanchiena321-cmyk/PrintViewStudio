@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -110,23 +109,5 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
 
 @Composable private fun HomeActionCard(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Teal.copy(alpha = .14f))) { Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(icon, null, tint = Teal); Spacer(Modifier.height(8.dp)); Text(label, fontWeight = FontWeight.SemiBold) } }
-}
-
-@Composable private fun CostDialog(onDismiss: () -> Unit) {
-    var grams by remember { mutableStateOf("50") }
-    var material by remember { mutableStateOf("0.03") }
-    var hours by remember { mutableStateOf("2") }
-    var energy by remember { mutableStateOf("0.15") }
-    val total = (grams.toDoubleOrNull() ?: 0.0) * (material.toDoubleOrNull() ?: 0.0) + (hours.toDoubleOrNull() ?: 0.0) * (energy.toDoubleOrNull() ?: 0.0)
-    androidx.compose.material3.AlertDialog(onDismissRequest = onDismiss, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } }, title = { Text(stringResource(R.string.home_cost_calculator)) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.home_cost_calculator_hint))
-            OutlinedTextField(grams, { grams = it }, label = { Text(stringResource(R.string.home_grams)) }, singleLine = true)
-            OutlinedTextField(material, { material = it }, label = { Text(stringResource(R.string.home_material_cost)) }, singleLine = true)
-            OutlinedTextField(hours, { hours = it }, label = { Text(stringResource(R.string.home_hours)) }, singleLine = true)
-            OutlinedTextField(energy, { energy = it }, label = { Text(stringResource(R.string.home_energy_cost)) }, singleLine = true)
-            Text(stringResource(R.string.home_total_cost, total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        }
-    })
 }
 

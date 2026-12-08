@@ -135,7 +135,7 @@ private fun Summary(state: UiState, vm: AppViewModel, r: SliceResult) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(formatDuration(r.printTimeSeconds), style = MaterialTheme.typography.headlineSmall)
             LabeledValue(stringResource(R.string.filament), "%.2f m · %.1f g".format(Locale.ROOT, r.filamentMm / 1000, r.filamentGrams))
-            if (r.cost > 0) LabeledValue(stringResource(R.string.cost), "%.2f".format(Locale.ROOT, r.cost))
+            if (r.cost > 0) LabeledValue(stringResource(R.string.pv_preset_cost), "%.2f".format(Locale.ROOT, r.cost))
             LabeledValue(stringResource(R.string.layers), r.layers.size.toString())
             // Task 11: the sliced plate's colour changes and prime-tower waste, once the
             // off-main-thread parse of the G-code attached them; hidden when there are none.

@@ -74,28 +74,28 @@ private fun PrintViewCostDialog(grams: Double?, seconds: Double?, vi: Boolean, c
     val auto = grams != null && seconds != null
     var weight by rememberSaveable(grams) { mutableStateOf(pvInput(grams)) }
     var hours by rememberSaveable(seconds) { mutableStateOf(pvInput(seconds?.div(3600.0))) }
-    var resin by rememberSaveable { mutableStateOf("250000") }
+    var resin by rememberSaveable { mutableStateOf("20.00") }
     var watts by rememberSaveable { mutableStateOf("100") }
-    var electricity by rememberSaveable { mutableStateOf("3500") }
-    var machine by rememberSaveable { mutableStateOf("3000") }
-    var other by rememberSaveable { mutableStateOf("5000") }
+    var electricity by rememberSaveable { mutableStateOf("0.15") }
+    var machine by rememberSaveable { mutableStateOf("0.20") }
+    var other by rememberSaveable { mutableStateOf("0.50") }
     var markup by rememberSaveable { mutableStateOf("50") }
     var quantity by rememberSaveable { mutableStateOf("1") }
     val values = listOf(weight, hours, resin, watts, electricity, machine, other, markup).map(::pvNumber)
     val count = quantity.trim().toIntOrNull()?.takeIf { it > 0 }
-    val fmt = NumberFormat.getNumberInstance(if (vi) Locale.forLanguageTag("vi-VN") else Locale.US).apply { maximumFractionDigits = 0 }
-    fun money(n: Double) = fmt.format(n) + " VND"
+    val fmt = NumberFormat.getCurrencyInstance(Locale.US)
+    fun money(n: Double) = fmt.format(n) + " USD"
     AlertDialog(onDismissRequest = close, title = { Text(pvText(vi, "Tính chi phí in 3D", "3D print costing")) },
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (auto) pvText(vi, "Thời gian và nhựa lấy từ kết quả Slice đang xem; có thể sửa.", "Time and filament come from the current slice; editable.") else pvText(vi, "Nhập thông số thủ công cho cả bàn in.", "Enter totals for the whole print plate manually."))
                 PvField(pvText(vi, "Tổng nhựa (g)", "Total filament (g)"), weight) { weight = it }
                 PvField(pvText(vi, "Thời gian (giờ, dạng thập phân)", "Duration (decimal hours)"), hours) { hours = it }
-                PvField(pvText(vi, "Giá nhựa bình quân (VND/kg)", "Average filament price (VND/kg)"), resin) { resin = it }
+                PvField(pvText(vi, "Giá nhựa bình quân (USD/kg)", "Average filament price (USD/kg)"), resin) { resin = it }
                 PvField(pvText(vi, "Công suất trung bình (W)", "Average power (W)"), watts) { watts = it }
-                PvField(pvText(vi, "Giá điện (VND/kWh)", "Electricity (VND/kWh)"), electricity) { electricity = it }
-                PvField(pvText(vi, "Chi phí máy (VND/giờ)", "Machine cost (VND/hour)"), machine) { machine = it }
-                PvField(pvText(vi, "Chi phí khác cả bàn (VND)", "Other cost per plate (VND)"), other) { other = it }
+                PvField(pvText(vi, "Giá điện (USD/kWh)", "Electricity (USD/kWh)"), electricity) { electricity = it }
+                PvField(pvText(vi, "Chi phí máy (USD/giờ)", "Machine cost (USD/hour)"), machine) { machine = it }
+                PvField(pvText(vi, "Chi phí khác cả bàn (USD)", "Other cost per plate (USD)"), other) { other = it }
                 PvField(pvText(vi, "Lãi trên giá vốn (%)", "Markup on cost (%)"), markup) { markup = it }
                 PvField(pvText(vi, "Số sản phẩm trên bàn", "Items on plate"), quantity, true) { quantity = it }
                 HorizontalDivider()

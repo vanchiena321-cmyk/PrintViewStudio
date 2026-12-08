@@ -1,6 +1,6 @@
 # PrintView Studio 0.20 Beta
 
-Based on 0.11 (successful Android APK #10). This beta adds a local workshop dashboard, linked-file library (provider thumbnails when available), VND quote and order tracking, spool inventory and manual confirmed consumption, paid-order reports, print history, JSON backup and CSV export. No account or API is required for these local features.
+Based on 0.11 (successful Android APK #10). This beta adds a local workshop dashboard, linked-file library (provider thumbnails when available), USD quote and order tracking, spool inventory and manual confirmed consumption, paid-order reports, print history, JSON backup and CSV export. No account or API is required for these local features.
 
 Not yet implemented or verified: full Vietnamese translation of all slicer resources, custom 3MF thumbnail extraction/geometry metadata, improved multicolor importer, new mesh tools, automatic per-spool print reconciliation, concurrent multi-printer dashboard, paid entitlement/billing, performance benchmarks. Existing upstream slicer/model/device features are retained rather than rewritten.
 
@@ -14,3 +14,6 @@ Data is local; uninstall clears app-private workshop data. Export backup before 
 - Create quote/order, mark paid, verify cost and revenue; export CSV and JSON; restore after confirmation.
 - Confirm external open, printer setup, save project, session restore, existing device status and history.
 - Verify both locales and narrow screens. Run CI Kotlin compile, unit tests, APK build.
+
+## Currency (0.20.2-beta)
+New workshop data uses USD and two-decimal display. Old schema-1 VND records are detected; back up and enter a user-selected VND-per-USD rate before converting once. Backup and CSV preserve the actual currency until conversion. Existing slicer preset prices are not automatically converted; their preview cost is labeled as preset currency. New backups use schema 2 and are not readable by older builds.

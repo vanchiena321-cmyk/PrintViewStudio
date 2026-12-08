@@ -47,7 +47,7 @@ private class StudioStore(context: Context) {
         prefs.edit().putString("data", encoded).commit()
     }.getOrDefault(false)
 }
-private fun money(n: Double) = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).apply { maximumFractionDigits = 0 }.format(n) + " ₫"
+private fun money(n: Double) = NumberFormat.getCurrencyInstance(Locale.US).format(n) + " USD"
 private fun dec(n: Double) = String.format(Locale.ROOT, "%.2f", n)
 private fun currentMonth(time: Long): Boolean {
     val a = Calendar.getInstance()
@@ -59,7 +59,7 @@ private fun csvText(s: String): String {
     return "\"" + safe.replace("\"", "\"\"") + "\""
 }
 private fun StudioData.csv(): String = buildString {
-    append("\uFEFFtype,id,name,customer_or_material,quantity_or_grams,sales_vnd,cost_vnd,fee_vnd,status,date\r\n")
+    append("\uFEFFtype,id,name,customer_or_material,quantity_or_grams,sales_${currency.lowercase(Locale.ROOT)},cost_${currency.lowercase(Locale.ROOT)},fee_${currency.lowercase(Locale.ROOT)},status,date\r\n")
     orders.forEach { o -> append(listOf("order", csvText(o.id), csvText(o.name), csvText(o.customer), o.count.toString(), o.sales.toString(), o.cost.toString(), o.fee.toString(), o.status, o.time.toString()).joinToString(",")).append("\r\n") }
     spools.forEach { s -> append(listOf("spool", csvText(s.id), csvText(s.name), csvText(s.material), s.grams.toString(), "", s.priceKg.toString(), "", "", "").joinToString(",")).append("\r\n") }
     usage.forEach { u -> append(listOf("usage", csvText(u.id), csvText(u.name), csvText(u.material), u.grams.toString(), "", u.cost.toString(), "", "", u.time.toString()).joinToString(",")).append("\r\n") }
@@ -89,10 +89,12 @@ fun StudioBetaPanel(state: UiState, vm: AppViewModel, fromPreview: Boolean = fal
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(t("Xưởng in 3D · Beta", "3D print workshop · Beta"), style = MaterialTheme.typography.titleLarge)
                 val d = data
-                if (d != null) {
+                if (d != null && d.currency == "USD") {
                     val paid = d.orders.filter { it.status == "PAID" && currentMonth(it.time) }
                     Text(t("Đơn đã thu tiền tháng này: ", "Paid orders this month: ") + money(paid.sumOf { it.sales }))
                     Text(t("Kho nhựa: ", "Stock: ") + dec(d.spools.sumOf { it.grams } / 1000) + " kg · " + d.spools.size)
+                } else if (d?.currency == "VND") {
+                    Text(t("Dữ liệu cũ bằng VND. Mở mục Tính giá để chuyển sang USD.", "Legacy VND data. Open Quote to convert to USD."))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = { page = "library" }, modifier = Modifier.weight(1f)) { Text(t("Thư viện 3D", "3D library")) }
@@ -130,6 +132,8 @@ fun StudioBetaPanel(state: UiState, vm: AppViewModel, fromPreview: Boolean = fal
                 val d = data
                 if (d == null) {
                     Text(t("Không đọc được dữ liệu. Không ghi đè lên dữ liệu hiện có.", "Data could not be read. Existing data will not be overwritten."), color = MaterialTheme.colorScheme.error)
+                } else if (d.currency == "VND" && active != "backup" && active != "library") {
+                    CurrencyMigrationPage(d, vi, ::save) { page = "backup" }
                 } else when (active) {
                     "library" -> LibraryPage(d, vi, ::save) { uri -> page = null; vm.files.openModels(listOf(uri)) }
                     "quote" -> QuotePage(d, vi, grams, hours, state.workspace.projectName, ::save) { page = "orders" }
@@ -144,6 +148,28 @@ fun StudioBetaPanel(state: UiState, vm: AppViewModel, fromPreview: Boolean = fal
     }
     error?.let { message -> AlertDialog(onDismissRequest = { error = null }, title = { Text(t("Lỗi", "Error")) }, text = { Text(message) }, confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } }) }
 }
+
+@Composable
+private fun CurrencyMigrationPage(data: StudioData, vi: Boolean, save: (StudioData) -> Boolean, backup: () -> Unit) {
+    fun t(v: String, e: String) = if (vi) v else e
+    var rate by rememberSaveable { mutableStateOf("") }
+    var confirm by remember { mutableStateOf(false) }
+    val n = studioNumber(rate)?.takeIf { it >= 1.0 }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(t("Chuyển dữ liệu VND sang USD", "Convert VND data to USD"), style = MaterialTheme.typography.titleLarge)
+        Text(t("Bản cũ lưu số tiền bằng VND. Hãy sao lưu trước, sau đó nhập tỷ giá VND cho 1 USD do bạn chọn. Tất cả giá nhựa, đơn hàng và chi phí tiêu hao cũ sẽ được chia cho tỷ giá này. Không có tỷ giá tự động.", "Previous versions stored money in VND. Back up first, then enter your chosen VND per USD rate. Old spool prices, orders and usage costs will be divided by that rate. No automatic exchange rate is used."))
+        OutlinedButton(onClick = backup, modifier = Modifier.fillMaxWidth()) { Text(t("Sao lưu dữ liệu cũ", "Back up old data")) }
+        OutlinedTextField(rate, { rate = it.take(32) }, label = { Text(t("1 USD = ? VND", "VND per 1 USD")) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        Button(onClick = { confirm = true }, enabled = n != null, modifier = Modifier.fillMaxWidth()) { Text(t("Chuyển sang USD", "Convert to USD")) }
+        Text(t("Khối lượng, số lượng và tệp mô hình không thay đổi.", "Weights, quantities and model links are unchanged."))
+    }
+    if (confirm && n != null) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text(t("Xác nhận chuyển đổi một lần?", "Confirm one-time conversion?")) },
+        text = { Text("1 USD = " + n + " VND") },
+        confirmButton = { TextButton(onClick = { if (save(data.toUsd(n))) confirm = false }) { Text(t("Xác nhận", "Confirm")) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(t("Hủy", "Cancel")) } })
+}
+
 @Composable
 private fun LibraryPage(data: StudioData, vi: Boolean, save: (StudioData) -> Boolean, open: (Uri) -> Unit) {
     fun t(v: String, e: String) = if (vi) v else e
@@ -216,15 +242,15 @@ private fun FormDialog(title: String, fields: List<Pair<String, String>>, vi: Bo
 @Composable
 private fun QuotePage(data: StudioData, vi: Boolean, grams: Double?, hours: Double?, project: String?, save: (StudioData) -> Boolean, orders: () -> Unit) {
     fun t(v: String, e: String) = if (vi) v else e
-    val labels = listOf(t("Nhựa (g)", "Filament (g)"), t("Thời gian in (giờ)", "Hours"), t("Giá nhựa (đ/kg)", "Material VND/kg"), t("Công suất (W)", "Power (W)"), t("Điện (đ/kWh)", "Electricity VND/kWh"), t("Máy (đ/giờ)", "Machine VND/hour"), t("Chi phí khác (đ)", "Other VND"), t("Tổng giá bán (đ)", "Total sale VND"), t("Phí sàn (%)", "Fee (%)"))
-    val defaults = listOf(grams?.let(::dec) ?: "", hours?.let(::dec) ?: "", "250000", "100", "3500", "3000", "5000", "100000", "15")
+    val labels = listOf(t("Nhựa (g)", "Filament (g)"), t("Thời gian in (giờ)", "Hours"), t("Giá nhựa (USD/kg)", "Material USD/kg"), t("Công suất (W)", "Power (W)"), t("Điện (USD/kWh)", "Electricity USD/kWh"), t("Máy (USD/giờ)", "Machine USD/hour"), t("Chi phí khác (USD)", "Other USD"), t("Tổng giá bán (USD)", "Total sale USD"), t("Phí sàn (%)", "Fee (%)"))
+    val defaults = listOf(grams?.let(::dec) ?: "", hours?.let(::dec) ?: "", "20.00", "100", "0.15", "0.20", "0.50", "10.00", "15")
     val values = remember { mutableStateListOf<String>().apply { addAll(defaults) } }
     val n = values.map(::studioNumber)
     val q = if (n.all { it != null } && n[8]!! <= 100) n.filterNotNull().let { Quote(it[0],it[1],it[2],it[3],it[4],it[5],it[6],it[7],it[8]) }.takeIf { it.cost <= 1e12 && it.fee <= 1e12 } else null
     var create by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(if (grams != null && hours != null) t("Đã nạp dữ liệu bản cắt lớp đang xem; có thể sửa.", "Current slice values loaded; editable.") else t("Nhập tổng dữ liệu của cả đơn hoặc bàn in.", "Enter totals for the order or plate."))
-        Text(t("Giá mặc định chỉ minh họa; dùng VND.", "Example default rates; currency VND."), style = MaterialTheme.typography.bodySmall)
+        Text(t("Giá mặc định chỉ minh họa; dùng USD.", "Example default rates; currency USD."), style = MaterialTheme.typography.bodySmall)
         labels.forEachIndexed { i, label -> OutlinedTextField(values[i], { values[i] = it.take(32) }, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
         if (q != null) {
             Text(t("Tiền nhựa: ", "Material: ") + money(q.material))
@@ -252,7 +278,7 @@ private fun SpoolPage(data: StudioData, vi: Boolean, grams: Double?, hours: Doub
     var use by remember { mutableStateOf<Spool?>(null) }
     var remove by remember { mutableStateOf<Spool?>(null) }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { edit = Spool("", "", "PLA", "", 1000.0, 250000.0) }, modifier = Modifier.fillMaxWidth()) { Text(t("Thêm cuộn nhựa", "Add spool")) }
+        Button(onClick = { edit = Spool("", "", "PLA", "", 1000.0, 20.0) }, modifier = Modifier.fillMaxWidth()) { Text(t("Thêm cuộn nhựa", "Add spool")) }
         Text(t("Trừ kho chỉ khi bạn xác nhận lượng thực tế từng cuộn. Không tự động trừ theo Slice.", "Deduct only after confirming actual use per spool. No automatic deduction on slicing."), style = MaterialTheme.typography.bodySmall)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(data.spools, key = { it.id }) { s -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp)) {
@@ -267,7 +293,7 @@ private fun SpoolPage(data: StudioData, vi: Boolean, grams: Double?, hours: Doub
             } } }
         }
     }
-    edit?.let { s -> FormDialog(t("Cuộn nhựa", "Spool"), listOf(t("Tên cuộn", "Name") to s.name, t("Loại nhựa", "Material") to s.material, t("Màu sắc", "Color") to s.color, t("Còn lại (g)", "Remaining (g)") to dec(s.grams), t("Giá (đ/kg)", "Price VND/kg") to dec(s.priceKg)), vi, { edit = null }) { v ->
+    edit?.let { s -> FormDialog(t("Cuộn nhựa", "Spool"), listOf(t("Tên cuộn", "Name") to s.name, t("Loại nhựa", "Material") to s.material, t("Màu sắc", "Color") to s.color, t("Còn lại (g)", "Remaining (g)") to dec(s.grams), t("Giá (USD/kg)", "Price USD/kg") to dec(s.priceKg)), vi, { edit = null }) { v ->
         val g = studioNumber(v[3]); val price = studioNumber(v[4])
         if (v[0].isBlank() || v[1].isBlank() || g == null || price == null) false else {
             val x = Spool(s.id.ifBlank { studioId() }, v[0], v[1], v[2], g, price)
@@ -301,7 +327,7 @@ private fun OrderPage(data: StudioData, vi: Boolean, save: (StudioData) -> Boole
             } } }
         }
     }
-    edit?.let { o -> FormDialog(t("Thông tin đơn", "Order details"), listOf(t("Sản phẩm", "Product") to o.name, t("Khách hàng", "Customer") to o.customer, t("Số lượng", "Quantity") to o.count.toString(), t("Tổng giá bán (đ)", "Total sales VND") to dec(o.sales), t("Tổng giá vốn (đ)", "Total cost VND") to dec(o.cost), t("Tổng phí (đ)", "Total fees VND") to dec(o.fee)), vi, { edit = null }) { v ->
+    edit?.let { o -> FormDialog(t("Thông tin đơn", "Order details"), listOf(t("Sản phẩm", "Product") to o.name, t("Khách hàng", "Customer") to o.customer, t("Số lượng", "Quantity") to o.count.toString(), t("Tổng giá bán (USD)", "Total sales USD") to dec(o.sales), t("Tổng giá vốn (USD)", "Total cost USD") to dec(o.cost), t("Tổng phí (USD)", "Total fees USD") to dec(o.fee)), vi, { edit = null }) { v ->
         val count = v[2].toIntOrNull(); val sale = studioNumber(v[3]); val cost = studioNumber(v[4]); val fee = studioNumber(v[5])
         if (v[0].isBlank() || count == null || count !in 1..100000 || sale == null || cost == null || fee == null) false else {
             val x = o.copy(id = o.id.ifBlank { studioId() }, name = v[0], customer = v[1], count = count, sales = sale, cost = cost, fee = fee)

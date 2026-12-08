@@ -491,7 +491,12 @@ DynamicPrintConfig OrcaEngine::selection_config()
         m_bundle->filament_presets = names;
     }
 
-    DynamicPrintConfig config = m_bundle->full_config();
+    DynamicPrintConfig config;
+    try {
+        config = m_bundle->full_config();
+    } catch (const std::exception &ex) {
+        throw std::runtime_error(std::string("Combining selected printer/process/filament presets: ") + ex.what());
+    }
     auto set_option = [&config](const std::string &key, const json &value) {
         try {
             config.set_deserialize_strict(key, option_value(value));
@@ -524,9 +529,22 @@ DynamicPrintConfig OrcaEngine::selection_config()
                 throw std::runtime_error("Invalid value for " + key + ": " + ex.what());
             }
             auto *vec = static_cast<ConfigOptionVectorBase *>(opt);
-            if (vec->size() <= i)
-                vec->resize(i + 1, static_cast<const ConfigOptionVectorBase *>(tmp.option(key)));
-            vec->set_at(tmp.option(key), i, 0);
+            const auto *source = static_cast<const ConfigOptionVectorBase *>(tmp.option(key));
+            // Old project imports may have recorded an empty vector as a per-slot override.
+            // No slot value exists to copy; keep the selected preset rather than invent a value.
+            // A real string entry (including an empty string) still has size() > 0.
+            if (source->size() == 0) {
+                __android_log_print(ANDROID_LOG_WARN, "OrcaCore",
+                    "Ignoring empty filament override %s at slot %zu; using preset", key.c_str(), i + 1);
+                continue;
+            }
+            try {
+                if (vec->size() <= i)
+                    vec->resize(i + 1, source);
+                vec->set_at(source, i, 0);
+            } catch (const std::exception &ex) {
+                throw std::runtime_error("Filament slot " + std::to_string(i + 1) + ", option " + key + ": " + ex.what());
+            }
         }
     }
     // Like the desktop when filaments are added or removed: a flushing matrix that does not fit the
@@ -624,7 +642,11 @@ json OrcaEngine::slice(int plate, const std::string &gcode_out, const std::strin
         if (s.percent >= 0)
             progress(s.percent, s.text);
     });
-    print.apply(*model, config);
+    try {
+        print.apply(*model, config);
+    } catch (const std::exception &ex) {
+        throw std::runtime_error(std::string("Applying print configuration: ") + ex.what());
+    }
     print.is_BBL_printer() = m_bundle->is_bbl_vendor();
     print.set_check_multi_filaments_compatibility(!m_allow_mixed_temp);
     if (m_calib)

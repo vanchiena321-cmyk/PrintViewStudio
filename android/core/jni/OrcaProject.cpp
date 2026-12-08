@@ -106,12 +106,18 @@ std::string value_at(const DynamicPrintConfig &config, const std::string &key, s
 // is one preset: its vector entries are printer variants, not slots, so its first entry counts
 // (comparing slot 2 with the second variant marked e.g. filament_dev_ams_drying_ams_limitations
 // "1" vs "0" as changed on every reload).
-json diff_options(const DynamicPrintConfig &project, const DynamicPrintConfig &base, const std::vector<std::string> &keys, size_t index)
+json diff_options(const DynamicPrintConfig &project, const DynamicPrintConfig &base, const std::vector<std::string> &keys, size_t index, bool per_filament = false)
 {
     json out = json::object();
     for (const std::string &key : keys) {
         // "plugins" is derived from the plugin pickers (OrcaEngine::selection_config), never an edit.
         if (key == "plugins" || !project.has(key) || !base.has(key))
+            continue;
+        // A missing vector entry is not an override. Do not serialize an absent slot as "".
+        // Preserve real empty string entries and leave non-filament settings unchanged.
+        const ConfigOption *project_opt = project.option(key);
+        if (per_filament && project_opt != nullptr && project_opt->is_vector() &&
+            static_cast<const ConfigOptionVectorBase *>(project_opt)->size() == 0)
             continue;
         const std::string a = value_at(project, key, index), b = value_at(base, key, 0);
         if (a != b)
@@ -251,7 +257,7 @@ json OrcaEngine::load_project(const std::string &path)
         const std::string name = fil_ids->values[i];
         filaments.push_back(name);
         const Preset *base = find_by_name(m_bundle->filaments, name);
-        filament_overrides.push_back(base ? diff_options(config, base->config, Preset::filament_options(), i) : json::object());
+        filament_overrides.push_back(base ? diff_options(config, base->config, Preset::filament_options(), i, true) : json::object());
         colors.push_back(value_at(config, "filament_colour", i));
     }
     const Preset *print_base = find_by_name(m_bundle->prints, project["print"].get<std::string>());

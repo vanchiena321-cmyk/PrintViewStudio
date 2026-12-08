@@ -177,6 +177,7 @@ class ScadController(private val store: Store) {
      * than the render delay, e.g. a large mesh being wrapped.
      */
     fun open(newDesign: Boolean = true, draft: Boolean = true) = store.launch {
+        if (!OPENSCAD_ENABLED) return@launch
         if (st != null) return@launch
         if (!draft) {
             val auto = withContext(Dispatchers.IO) { runCatching { JSONObject(draftMeta.readText()).optBoolean("autoRender", true) }.getOrDefault(true) }
@@ -247,6 +248,7 @@ class ScadController(private val store: Store) {
 
     /** Opens a .scad file (from the file picker, a download or a model site's zip). */
     fun openFile(file: File) = store.launch {
+        if (!OPENSCAD_ENABLED) return@launch
         val source = withContext(Dispatchers.IO) { file.readText() }
         if (st == null) open(draft = false).join()
         store.update { it.copy(design = it.design.copy(scadHidden = false)) }
@@ -259,11 +261,13 @@ class ScadController(private val store: Store) {
     }
 
     fun openUri(uri: Uri) = store.launch {
+        if (!OPENSCAD_ENABLED) return@launch
         openFile(store.resources.importFile(uri, "openscad")).join()
     }
 
     /** Opens the design an object was rendered from (kept in the project, see [ScadDesign]). */
     fun editObject(index: Int) = store.launch {
+        if (!OPENSCAD_ENABLED) return@launch
         val obj = store.value.workspace.scene.objects.getOrNull(index) ?: return@launch
         val design = ScadDesign.of(obj) ?: return@launch
         showPlateOf(obj)
@@ -293,6 +297,7 @@ class ScadController(private val store: Store) {
         // The room's toolbar shows its own busy bar.
         store.value.workspace.focus == null && ScadDesign.of(store.value.workspace.scene.objects.getOrNull(index)) == null
     }) {
+        if (!OPENSCAD_ENABLED) return@launch
         val obj = store.value.workspace.scene.objects.getOrNull(index) ?: return@launch
         if (ScadDesign.of(obj) != null) { editObject(index).join(); return@launch }
         val inRoom = store.value.workspace.focus != null
@@ -345,6 +350,7 @@ class ScadController(private val store: Store) {
 
     /** A new design built from shapes (no code). */
     fun newShapes() = store.launch {
+        if (!OPENSCAD_ENABLED) return@launch
         if (st == null) open(draft = false).join()
         val d = ShapeDesign()
         load(store.str(R.string.shape_new_name), draftFile.path, d.toScad(), shapes = d)
@@ -352,6 +358,7 @@ class ScadController(private val store: Store) {
 
     private fun load(name: String, file: String, source: String, values: Map<String, Any> = emptyMap(), onPlate: String? = null,
                      shapes: ShapeDesign? = null, onPlateAt: Int? = null) {
+        if (!OPENSCAD_ENABLED) return
         buildHeld = false
         onDesignChanged()
         // A render or preview queued for the previous design is dropped; one still running keeps its result to itself.
@@ -972,6 +979,7 @@ class ScadController(private val store: Store) {
 
     /** + Shape: one [shape] ("cube", "cylinder", "sphere", "cone") of [size] with edges rounded by [round] mm. */
     fun addShapeDesign(shape: String, size: Vec3, round: Float) = launchCancellable(store.str(R.string.scad_rendering)) {
+        if (!OPENSCAD_ENABLED) return@launchCancellable
         try {
             val label = store.str(when (shape) {
                 "cylinder" -> R.string.shape_cylinder
@@ -987,6 +995,7 @@ class ScadController(private val store: Store) {
 
     /** + Text: [text] as a text shape [height] mm tall and [depth] mm thick, as wide as its letters make it. */
     fun addTextDesign(text: String, height: Float, depth: Float) = launchCancellable(store.str(R.string.creating_text)) {
+        if (!OPENSCAD_ENABLED) return@launchCancellable
         try {
             val natural = measureText(text)
             placeDesign(PlateShapes.text(text, height.toDouble(), depth.toDouble(), natural, store.str(R.string.shape_text) + " 1"), PlateShapes.textName(text) + ".scad")

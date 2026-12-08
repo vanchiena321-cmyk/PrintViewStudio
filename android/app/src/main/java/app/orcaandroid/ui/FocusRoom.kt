@@ -83,4 +83,4 @@ val UiState.isolated: Int? get() = buildObject ?: workspace.focus?.takeIf { it.o
     ?.takeIf { roomKind(workspace.scene.objects.getOrNull(it.obj)) == RoomKind.MESH }?.obj
 
 /** The room replaces the old entries (Add shapes or holes, More > Reshape / Push / pull) for [obj]: the setting is on and the object has a room. */
-fun UiState.roomOwnsShapes(obj: Int): Boolean = chrome.focusRoom && hasRoom(workspace.scene.objects.getOrNull(obj))
+fun UiState.roomOwnsShapes(obj: Int): Boolean = OPENSCAD_ENABLED && chrome.focusRoom && hasRoom(workspace.scene.objects.getOrNull(obj))

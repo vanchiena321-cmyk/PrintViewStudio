@@ -234,8 +234,10 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
 
             // Collapsed: unfinished features that are off by default.
             if (state.shows(Feature.EXPERIMENTAL)) Section(stringResource(R.string.experimental)) {
-                SwitchRow(stringResource(R.string.focus_room_title), state.chrome.focusRoom, onChange = vm::setFocusRoom)
-                Text(stringResource(R.string.focus_room_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (app.orcaandroid.ui.OPENSCAD_ENABLED) {
+                    SwitchRow(stringResource(R.string.focus_room_title), state.chrome.focusRoom, onChange = vm::setFocusRoom)
+                    Text(stringResource(R.string.focus_room_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 SwitchRow(stringResource(R.string.edge_menu_title), state.chrome.edgeMenu, onChange = vm::setEdgeMenu)
                 Text(stringResource(R.string.edge_menu_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.edgeMenuOn) {

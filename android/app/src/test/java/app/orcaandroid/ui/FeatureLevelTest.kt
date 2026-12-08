@@ -42,7 +42,18 @@ class FeatureLevelTest {
         val s = UiState()
         assertEquals(FeatureLevel.EVERYTHING, s.chrome.featureLevel)
         assertTrue(s.chrome.featureLevelAsked)
-        assertTrue(Feature.entries.all { s.shows(it) })
+        assertTrue(Feature.entries.all { s.shows(it) == it.availableInRelease() })
+    }
+
+    @Test fun releaseHidesCadButKeepsSlicingAndMeshTools() {
+        val s = at(FeatureLevel.EVERYTHING)
+        assertFalse(s.shows(Feature.SHAPE_BUILDER))
+        assertFalse(s.showsMenu("plate.add.shape"))
+        assertFalse(s.showsMenu("plate.add.text"))
+        assertFalse(s.showsMenu("plate.edit.builder"))
+        assertTrue(s.shows(Feature.SLICE_PREVIEW))
+        assertTrue(s.shows(Feature.MESH_EDIT))
+        assertTrue(s.shows(Feature.ADD_SVG))
     }
 
     @Test fun everyFeatureHasASummaryAndEveryLevelAName() {
@@ -93,7 +104,7 @@ class FeatureLevelTest {
     /** Every id of MenuTree.kt and the view ids, with the feature a level check uses (null: never gated). */
     private val menuIds: Map<String, Feature?> = mapOf(
         "plate.add" to null,
-        "plate.add.import" to null, "plate.add.shape" to null, "plate.add.text" to null, "plate.add.samples" to null,
+        "plate.add.import" to null, "plate.add.shape" to Feature.ADD_SHAPE, "plate.add.text" to Feature.ADD_TEXT, "plate.add.samples" to null,
         "plate.add.svg" to Feature.ADD_SVG, "plate.add.part" to Feature.SHAPE_BUILDER, "plate.add.calibration" to Feature.CALIBRATION,
         "object" to null,
         "object.edit_shape" to Feature.SHAPE_BUILDER, "object.lay_on_face" to Feature.LAY_ON_FACE, "object.cut" to Feature.CUT,

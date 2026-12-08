@@ -310,12 +310,16 @@ class McpTools(private val store: Store, private val scad: ScadController, priva
         },
     ) + presetTools.tools
 
+    private fun available(name: String): Boolean = app.orcaandroid.ui.OPENSCAD_ENABLED ||
+        !(name.startsWith("shape_") || name.startsWith("dim_") || name.startsWith("sketch_") ||
+          (name.startsWith("design_") && name != "design_mode") || name == "mesh_add")
+
     fun list(): JSONArray = JSONArray().apply {
-        tools.forEach { put(JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)) }
+        tools.filter { available(it.name) }.forEach { put(JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)) }
     }
 
     suspend fun call(name: String, args: JSONObject): JSONObject {
-        val tool = tools.firstOrNull { it.name == name } ?: return reply("Unknown tool: $name", error = true)
+        val tool = tools.firstOrNull { it.name == name && available(it.name) } ?: return reply("Unknown tool: $name", error = true)
         return try {
             when (val out = tool.run(args)) {
                 is JSONArray -> JSONObject().put("content", out)

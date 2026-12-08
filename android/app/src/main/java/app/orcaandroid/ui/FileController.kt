@@ -68,14 +68,15 @@ class FileController(
         }
         // OpenSCAD sources open in the editor; with several (a design and its libraries), the one no other includes.
         val sources = all.filter { it.name.endsWith(".scad", true) }
-        if (sources.isNotEmpty()) {
+        if (sources.isNotEmpty() && OPENSCAD_ENABLED) {
             val texts = sources.associateWith { runCatching { it.readText() }.getOrDefault("") }
             val main = sources.firstOrNull { f -> texts.none { (o, t) -> o != f && Regex("""(include|use)\s*<([^>]*/)?${Regex.escape(f.name)}\s*>""").containsMatchIn(t) } }
             scad?.openFile(main ?: sources.first())
         }
         // A zip with a design (Thingiverse's Customizer things) ships pre-rendered variants of it: those stay off
         // the plate (the editor places the design), behind an Add button on the message bar.
-        val variants = unpacked.filterIndexed { i, list -> imported[i].name.endsWith(".zip", true) && list.any { it in sources } }
+        if (sources.isNotEmpty() && !OPENSCAD_ENABLED) store.toast(store.str(R.string.pv_scad_disabled))
+        val variants = if (!OPENSCAD_ENABLED) emptyList<File>() else unpacked.filterIndexed { i, list -> imported[i].name.endsWith(".zip", true) && list.any { it in sources } }
             .flatten().filter { it !in sources && it.extension.lowercase() in VARIANT_EXTENSIONS }
         if (variants.isNotEmpty()) store.toast(store.app.resources.getQuantityString(R.plurals.scad_zip_variants, variants.size, variants.size),
             MessageAction(store.str(R.string.add)) { addVariants(variants) })

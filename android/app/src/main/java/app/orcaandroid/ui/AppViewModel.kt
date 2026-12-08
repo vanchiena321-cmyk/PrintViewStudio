@@ -170,6 +170,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** "+ > Make a part": roomBegin, then a new design as today, inside a room that adopts its object once the first shape is on the plate. */
     fun makePart() {
+        if (!OPENSCAD_ENABLED) return
         if (state.value.workspace.focus != null || roomOpening) return
         roomOpening = true
         store.launch {
@@ -517,6 +518,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setFocusRoom(on: Boolean) {
+        if (!OPENSCAD_ENABLED && on) return
         store.settings.focusRoom = on
         store.update { it.copy(chrome = it.chrome.copy(focusRoom = on)) }
     }

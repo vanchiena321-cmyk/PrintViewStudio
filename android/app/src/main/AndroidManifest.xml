@@ -76,8 +76,6 @@
                 <data android:mimeType="application/step" />
                 <data android:mimeType="text/x.gcode" />
                 <data android:mimeType="text/x-gcode" />
-                <data android:mimeType="application/x-openscad" />
-                <data android:mimeType="text/x-openscad" />
                 <data android:mimeType="application/zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/octet-stream" />

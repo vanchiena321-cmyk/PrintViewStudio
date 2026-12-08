@@ -83,7 +83,15 @@ enum class Feature(val level: FeatureLevel, @StringRes val summary: Int) {
     EXPERIMENTAL(FeatureLevel.EVERYTHING, R.string.fl_experimental),
 }
 
-fun UiState.shows(f: Feature): Boolean = chrome.featureLevel >= f.level
+/** Release profile: the CAD engine is not shipped in the first Play beta. */
+const val OPENSCAD_ENABLED = false
+
+fun Feature.availableInRelease(): Boolean = OPENSCAD_ENABLED || this !in setOf(
+    Feature.ADD_SHAPE, Feature.ADD_TEXT, Feature.SHAPE_BUILDER,
+    Feature.SCAD_CODE, Feature.SCAD_CUSTOMIZER, Feature.BUILDER_IMPORT_STL,
+)
+
+fun UiState.shows(f: Feature): Boolean = f.availableInRelease() && chrome.featureLevel >= f.level
 
 /** A tool without a feature (None) always shows. */
 fun UiState.shows(t: Tool): Boolean = t.feature()?.let { shows(it) } ?: true
@@ -120,6 +128,8 @@ fun RoomTool.feature(): Feature = when (this) {
 }
 
 private val MENU_EXACT: Map<String, Feature> = mapOf(
+    "plate.add.shape" to Feature.ADD_SHAPE,
+    "plate.add.text" to Feature.ADD_TEXT,
     "plate.add.svg" to Feature.ADD_SVG,
     "plate.add.part" to Feature.SHAPE_BUILDER,
     "plate.add.calibration" to Feature.CALIBRATION,
@@ -184,7 +194,7 @@ fun toolAfterLevelChange(tool: Tool, level: FeatureLevel): Tool =
 data class LevelSummary(@StringRes val shows: List<Int>, @StringRes val adds: List<Int>, @StringRes val hides: List<Int>)
 
 fun levelSummary(level: FeatureLevel): LevelSummary {
-    val all = Feature.entries
+    val all = Feature.entries.filter { it.availableInRelease() }
     return LevelSummary(
         shows = all.filter { it.level <= level }.map { it.summary }.distinct(),
         adds = all.filter { it.level == level }.map { it.summary }.distinct(),

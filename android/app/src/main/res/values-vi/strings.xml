@@ -768,5 +768,7 @@
     <string name="pv_privacy_policy">Chính sách bảo mật</string>
     <string name="pv_preset_cost">Chi phí cấu hình (đơn vị theo cấu hình)</string>
     <string name="pv_app_language">Ngôn ngữ ứng dụng</string>
+    <string name="pv_coach_import">Mở mô hình 3D để bắt đầu.</string>
+    <string name="pv_scad_disabled">Phiên bản này không hỗ trợ tệp SCAD. Hãy mở STL hoặc 3MF.</string>
 </resources>
 

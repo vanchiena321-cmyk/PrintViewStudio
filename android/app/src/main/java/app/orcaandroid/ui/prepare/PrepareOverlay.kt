@@ -319,6 +319,7 @@ fun PrepareOverlay(state: UiState, vm: AppViewModel, view: PlateView?, wide: Boo
 /** First run: the next of the three taps to a print (add a model, Slice, send), with a button for it; closes for good with x. */
 @Composable
 private fun CoachStrip(state: UiState, vm: AppViewModel) {
+    val importCoach = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) vm.files.openModels(it) }
     // With auto-slice the result arrives by itself, so step 2 stays up until it has: no jump from 1 to 3 (U-18).
     val step = when {
         state.workspace.scene.isEmpty -> 1
@@ -329,18 +330,18 @@ private fun CoachStrip(state: UiState, vm: AppViewModel) {
         Column {
             Row(Modifier.padding(start = 12.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(when (step) {
-                    1 -> R.string.coach_add
+                    1 -> if (app.orcaandroid.ui.OPENSCAD_ENABLED) R.string.coach_add else R.string.pv_coach_import
                     2 -> if (state.slicing.autoSlice) R.string.coach_slice_auto else R.string.coach_slice
                     else -> R.string.coach_send
                 }), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall)
                 when (step) {
-                    1 -> androidx.compose.material3.TextButton(onClick = { vm.scad.addShapeDesign("cube", app.orcaandroid.core.Vec3(25f, 25f, 25f), 0f) }) { Text(stringResource(R.string.coach_add_button)) }
+                    1 -> androidx.compose.material3.TextButton(onClick = { if (app.orcaandroid.ui.OPENSCAD_ENABLED) vm.scad.addShapeDesign("cube", app.orcaandroid.core.Vec3(25f, 25f, 25f), 0f) else importCoach.launch(arrayOf("*/*")) }) { Text(stringResource(if (app.orcaandroid.ui.OPENSCAD_ENABLED) R.string.coach_add_button else R.string.import_model)) }
                     3 -> androidx.compose.material3.TextButton(onClick = { vm.setScreen(Screen.DEVICE) }) { Text(stringResource(R.string.coach_send_button)) }
                 }
                 androidx.compose.material3.IconButton(onClick = vm::dismissCoach) { Icon(Icons.Default.Close, stringResource(R.string.coach_close)) }
             }
             // The other way in (+ > Make a part, or select a model and use its menu).
-            if (step == 1) Text(stringResource(R.string.coach_make), Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
+            if (step == 1 && app.orcaandroid.ui.OPENSCAD_ENABLED) Text(stringResource(R.string.coach_make), Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
         }
     }
@@ -439,9 +440,9 @@ private fun ViewContextMenu(state: UiState, vm: AppViewModel, view: PlateView?) 
                 } else if (state.workspace.multiSelection.isEmpty()) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.import_model)) }, leadingIcon = { Icon(Icons.Default.FileOpen, null) },
                         onClick = { close(); importModels.launch(arrayOf("*/*")) })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.add_shape)) }, leadingIcon = { Icon(Icons.Default.Interests, null) },
+                    if (state.shows(Feature.ADD_SHAPE)) DropdownMenuItem(text = { Text(stringResource(R.string.add_shape)) }, leadingIcon = { Icon(Icons.Default.Interests, null) },
                         onClick = { close(); dialog = "primitive" })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.add_text)) }, leadingIcon = { Icon(Icons.Default.TextFields, null) },
+                    if (state.shows(Feature.ADD_TEXT)) DropdownMenuItem(text = { Text(stringResource(R.string.add_text)) }, leadingIcon = { Icon(Icons.Default.TextFields, null) },
                         onClick = { close(); dialog = "text" })
                     if (state.shows(Feature.ADD_SVG))
                         DropdownMenuItem(text = { Text(stringResource(R.string.add_svg)) }, leadingIcon = { Icon(Icons.Default.Category, null) },

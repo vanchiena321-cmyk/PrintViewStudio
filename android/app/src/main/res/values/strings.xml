@@ -1501,5 +1501,7 @@
     <string name="pv_privacy_policy">Privacy policy</string>
     <string name="pv_preset_cost">Preset cost (preset currency)</string>
     <string name="pv_app_language">App language</string>
+    <string name="pv_coach_import">Import a 3D model to get started.</string>
+    <string name="pv_scad_disabled">SCAD source files are not supported in this edition. Import STL or 3MF instead.</string>
 </resources>
 

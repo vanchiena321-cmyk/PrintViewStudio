@@ -77,9 +77,9 @@ internal fun AddMenu(state: UiState, vm: AppViewModel, open: Boolean, onDismiss:
     DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
         DropdownMenuItem(text = { Text(stringResource(R.string.import_model)) }, leadingIcon = { Icon(Icons.Default.FileOpen, null) },
             onClick = { onDismiss(); importModels.launch(arrayOf("*/*")) })
-        DropdownMenuItem(text = { Text(stringResource(R.string.add_shape)) }, leadingIcon = { Icon(Icons.Default.Interests, null) },
+        if (state.shows(Feature.ADD_SHAPE)) DropdownMenuItem(text = { Text(stringResource(R.string.add_shape)) }, leadingIcon = { Icon(Icons.Default.Interests, null) },
             onClick = { onDismiss(); onDialog("primitive") })
-        DropdownMenuItem(text = { Text(stringResource(R.string.add_text)) }, leadingIcon = { Icon(Icons.Default.TextFields, null) },
+        if (state.shows(Feature.ADD_TEXT)) DropdownMenuItem(text = { Text(stringResource(R.string.add_text)) }, leadingIcon = { Icon(Icons.Default.TextFields, null) },
             onClick = { onDismiss(); onDialog("text") })
         if (state.shows(Feature.ADD_SVG)) DropdownMenuItem(text = { Text(stringResource(R.string.add_svg)) }, leadingIcon = { Icon(Icons.Default.Category, null) },
             onClick = { onDismiss(); onDialog("svg") })
@@ -141,8 +141,8 @@ internal fun FlushDialog(state: UiState, vm: AppViewModel, onDismiss: () -> Unit
 @Composable
 internal fun AddDialogs(state: UiState, vm: AppViewModel, dialog: String?, onDismiss: () -> Unit) {
     when (dialog) {
-        "primitive" -> PrimitiveDialog(vm, onDismiss)
-        "text" -> TextDialog(vm, onDismiss)
+        "primitive" -> if (state.shows(Feature.ADD_SHAPE)) PrimitiveDialog(vm, onDismiss)
+        "text" -> if (state.shows(Feature.ADD_TEXT)) TextDialog(vm, onDismiss)
         "svg" -> SvgDialog(vm, onDismiss)
         "samples" -> SamplesDialog(vm, onDismiss)
         "calib" -> CalibrationDialog(vm, onDismiss = onDismiss)

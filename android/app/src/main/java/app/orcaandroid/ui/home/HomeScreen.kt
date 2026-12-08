@@ -5,6 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.orcaandroid.R
@@ -56,25 +60,34 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
     var calculator by remember { mutableStateOf(false) }
     var confirmNew by remember { mutableStateOf(false) }
     fun newProject() { vm.files.newProject(); vm.setScreen(Screen.PREPARE) }
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Card(colors = CardDefaults.cardColors(containerColor = Navy), shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(24.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
                     Text(stringResource(R.string.home_welcome), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
                     Text(stringResource(R.string.home_tagline), color = Color(0xFFD5E7F2), style = MaterialTheme.typography.bodyLarge)
                     Spacer(Modifier.height(20.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(onClick = { open.launch(arrayOf("*/*")) }) { Icon(Icons.Default.FolderOpen, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_open_model)) }
-                        FilledTonalButton(onClick = { if (!state.workspace.scene.isEmpty || state.workspace.projectDirty) confirmNew = true else newProject() }) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.home_new_project)) }
-                    }
+                    HomePrimaryActions(
+                        onOpen = { open.launch(arrayOf("*/*")) },
+                        onNew = { if (!state.workspace.scene.isEmpty || state.workspace.projectDirty) confirmNew = true else newProject() },
+                    )
                 }
             }
         }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeActionCard(Modifier.weight(1f), Icons.Default.ViewInAr, stringResource(R.string.home_workspace)) { vm.setScreen(Screen.PREPARE) }
-                HomeActionCard(Modifier.weight(1f), Icons.Default.Calculate, stringResource(R.string.home_cost_calculator)) { calculator = true }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 320.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HomeActionCard(Modifier.weight(1f), Icons.Default.ViewInAr, stringResource(R.string.home_workspace)) { vm.setScreen(Screen.PREPARE) }
+                        HomeActionCard(Modifier.weight(1f), Icons.Default.Calculate, stringResource(R.string.home_cost_calculator)) { calculator = true }
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HomeActionCard(Modifier.fillMaxWidth(), Icons.Default.ViewInAr, stringResource(R.string.home_workspace)) { vm.setScreen(Screen.PREPARE) }
+                        HomeActionCard(Modifier.fillMaxWidth(), Icons.Default.Calculate, stringResource(R.string.home_cost_calculator)) { calculator = true }
+                    }
+                }
             }
         }
         item {
@@ -108,6 +121,38 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
 }
 
 @Composable private fun HomeActionCard(modifier: Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Teal.copy(alpha = .14f))) { Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(icon, null, tint = Teal); Spacer(Modifier.height(8.dp)); Text(label, fontWeight = FontWeight.SemiBold) } }
+    Card(modifier.clickable(onClick = onClick), colors = CardDefaults.cardColors(containerColor = Teal.copy(alpha = .14f))) { Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(icon, null, tint = Teal); Spacer(Modifier.height(8.dp)); Text(label, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold) } }
 }
 
+
+@Composable
+private fun HomePrimaryActions(onOpen: () -> Unit, onNew: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= 440.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomePrimaryButton(Modifier.weight(1f), Icons.Default.FolderOpen, stringResource(R.string.home_open_model), onOpen)
+                HomePrimaryButton(Modifier.weight(1f), Icons.Default.Add, stringResource(R.string.home_new_project), onNew)
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomePrimaryButton(Modifier.fillMaxWidth(), Icons.Default.FolderOpen, stringResource(R.string.home_open_model), onOpen)
+                HomePrimaryButton(Modifier.fillMaxWidth(), Icons.Default.Add, stringResource(R.string.home_new_project), onNew)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomePrimaryButton(
+    modifier: Modifier,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    FilledTonalButton(onClick = onClick, modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
+        Icon(icon, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text(label, textAlign = TextAlign.Center)
+    }
+}

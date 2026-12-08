@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -96,18 +97,9 @@ fun StudioBetaPanel(state: UiState, vm: AppViewModel, fromPreview: Boolean = fal
                 } else if (d?.currency == "VND") {
                     Text(t("Dữ liệu cũ bằng VND. Mở mục Tính giá để chuyển sang USD.", "Legacy VND data. Open Quote to convert to USD."))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { page = "library" }, modifier = Modifier.weight(1f)) { Text(t("Thư viện 3D", "3D library")) }
-                    OutlinedButton(onClick = { page = "quote" }, modifier = Modifier.weight(1f)) { Text(t("Tính giá", "Quote")) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { page = "spools" }, modifier = Modifier.weight(1f)) { Text(t("Kho nhựa", "Filament")) }
-                    OutlinedButton(onClick = { page = "orders" }, modifier = Modifier.weight(1f)) { Text(t("Đơn hàng", "Orders")) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { page = "report" }, modifier = Modifier.weight(1f)) { Text(t("Báo cáo", "Reports")) }
-                    OutlinedButton(onClick = { page = "history" }, modifier = Modifier.weight(1f)) { Text(t("Lịch sử", "History")) }
-                }
+                WorkshopActions(t("Thư viện 3D", "3D library"), { page = "library" }, t("Tính giá", "Quote"), { page = "quote" })
+                WorkshopActions(t("Kho nhựa", "Filament"), { page = "spools" }, t("Đơn hàng", "Orders"), { page = "orders" })
+                WorkshopActions(t("Báo cáo", "Reports"), { page = "report" }, t("Lịch sử", "History"), { page = "history" })
                 OutlinedButton(onClick = { page = "backup" }, modifier = Modifier.fillMaxWidth()) { Text(t("Sao lưu / xuất CSV", "Backup / export CSV")) }
             }
         }
@@ -401,4 +393,21 @@ private fun BackupPage(data: StudioData, vi: Boolean, save: (StudioData) -> Bool
         Text(msg)
     }
     restore?.let { d -> AlertDialog(onDismissRequest = { restore = null }, title = { Text(t("Thay thế dữ liệu xưởng?", "Replace workshop data?")) }, text = { Text(t("Dữ liệu hiện tại sẽ bị thay thế. Liên kết tệp có thể phải cấp quyền lại.", "Current workshop data will be replaced. File links may need permission again.")) }, confirmButton = { TextButton(onClick = { if (save(d)) { restore = null; msg = t("Đã khôi phục.", "Restored.") } }) { Text(t("Khôi phục", "Restore")) } }, dismissButton = { TextButton(onClick = { restore = null }) { Text(t("Hủy", "Cancel")) } }) }
+}
+
+@Composable
+private fun WorkshopActions(first: String, onFirst: () -> Unit, second: String, onSecond: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= 300.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = onFirst, modifier = Modifier.weight(1f)) { Text(first) }
+                OutlinedButton(onClick = onSecond, modifier = Modifier.weight(1f)) { Text(second) }
+            }
+        } else {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = onFirst, modifier = Modifier.fillMaxWidth()) { Text(first) }
+                OutlinedButton(onClick = onSecond, modifier = Modifier.fillMaxWidth()) { Text(second) }
+            }
+        }
+    }
 }

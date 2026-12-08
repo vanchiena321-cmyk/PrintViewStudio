@@ -26,3 +26,6 @@ OpenSCAD-backed CAD controls are disabled using OPENSCAD_ENABLED in FeatureLevel
 
 ## 0.20.5-beta: empty filament vector overrides
 Do not import absent filament-vector entries as per-slot overrides. During selection merge, keep the preset value if a legacy override parses to an empty vector; log the key and slot. Preserve valid nonempty overrides including real empty string entries. Include context for preset merge and print-apply exceptions. Regression check: open a multi-plate Bambu/Orca 3MF with empty filament options, slice each occupied plate, compare selected material/nozzle/temperature settings to the intended presets, and check that an existing saved session also works. Original failing project has not been supplied; upstream full_config/print processing can have other empty-vector sources. Do not export/print until the intended presets are verified.
+
+## 0.20.6-beta: responsive Home layout
+Primary buttons stack at phone widths and large system font scales, with equal-width rows only when space permits. Home and workshop action cards adapt similarly. Preserve existing labels, actions and new-project confirmation; no forced small fonts or clipped one-line labels. Move padding into the scrolling list content. Check portrait, landscape, English/Vietnamese and Android font scales 1.0, 1.3 and 2.0 on a device.

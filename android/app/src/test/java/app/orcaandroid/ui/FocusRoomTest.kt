@@ -83,9 +83,9 @@ class FocusRoomTest {
             chrome = ChromeState(focusRoom = true, featureLevel = level))
         assertFalse(state(FeatureLevel.SIMPLE, 0).canEditShape)
         assertFalse(state(FeatureLevel.SIMPLE, 1).canEditShape)
-        assertTrue(state(FeatureLevel.STANDARD, 0).canEditShape)
-        assertTrue(state(FeatureLevel.STANDARD, 1).canEditShape)
-        assertTrue(state(FeatureLevel.EVERYTHING, 0).canEditShape)
+        assertEquals(OPENSCAD_ENABLED, state(FeatureLevel.STANDARD, 0).canEditShape)
+        assertEquals(OPENSCAD_ENABLED, state(FeatureLevel.STANDARD, 1).canEditShape)
+        assertEquals(OPENSCAD_ENABLED, state(FeatureLevel.EVERYTHING, 0).canEditShape)
     }
 
     @Test fun scadTabsFollowTheLevelForShapeDesignsOnly() {
@@ -132,16 +132,25 @@ class FocusRoomTest {
             workspace = SceneState(scene = Scene(objects = objects), selection = selection, multiSelection = multi, focus = focus),
             chrome = ChromeState(focusRoom = setting))
         assertFalse(state(false, Selection(0)).canEditShape)
-        assertTrue(state(true, Selection(0)).canEditShape)
-        assertTrue(state(true, Selection(1)).canEditShape)
+        assertEquals(OPENSCAD_ENABLED, state(true, Selection(0)).canEditShape)
+        assertEquals(OPENSCAD_ENABLED, state(true, Selection(1)).canEditShape)
         assertFalse(state(true, Selection(2)).canEditShape)
         assertFalse(state(true, null).canEditShape)
         assertFalse(state(true, null, multi = listOf(Selection(0), Selection(1))).canEditShape)
         assertFalse(state(true, Selection(0), focus = FocusRoom(0, "a", RoomTool.PUSH_PULL)).canEditShape)
         // The room replaces the old entries only where it applies.
         assertFalse(state(false, Selection(0)).roomOwnsShapes(0))
-        assertTrue(state(true, Selection(0)).roomOwnsShapes(0))
+        assertEquals(OPENSCAD_ENABLED, state(true, Selection(0)).roomOwnsShapes(0))
         assertFalse(state(true, Selection(2)).roomOwnsShapes(2))
+    }
+
+    @Test fun disabledCadDoesNotOwnExistingMeshes() {
+        val s = UiState(workspace = SceneState(scene = Scene(objects = listOf(obj())), selection = Selection(0)),
+            chrome = ChromeState(focusRoom = true, featureLevel = FeatureLevel.EVERYTHING))
+        if (!OPENSCAD_ENABLED) {
+            assertFalse(s.canEditShape)
+            assertFalse(s.roomOwnsShapes(0))
+        }
     }
 
     @Test fun focusRoomIsOnByDefault() {

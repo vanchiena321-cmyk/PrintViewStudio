@@ -156,7 +156,17 @@ jobs:
 
       - name: Unit tests
         working-directory: android
-        run: ./gradlew --console=plain -q :app:testDebugUnitTest
+        run: ./gradlew --console=plain :app:testDebugUnitTest --info
+
+      - name: Upload unit test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: PrintView-unit-test-report-r${{ github.run_number }}
+          path: |
+            ${{ env.BUILD_ROOT }}/gradle/app/reports/tests/testDebugUnitTest/
+            ${{ env.BUILD_ROOT }}/gradle/app/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
 
       - name: Script tests
         run: python3 android/scripts/test_check_3mf.py

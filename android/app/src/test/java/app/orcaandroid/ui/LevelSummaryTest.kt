@@ -7,7 +7,7 @@ import org.junit.Test
 
 /** [levelSummary]: the picker's texts come from the registry, so they cannot drift from what a level shows. */
 class LevelSummaryTest {
-    private val allSummaries = Feature.entries.map { it.summary }.distinct()
+    private val allSummaries = Feature.entries.filter { it.availableInRelease() }.map { it.summary }.distinct()
 
     /** [ids] in the order of their first feature in the registry. */
     private fun registryOrder(ids: List<Int>) = ids.sortedBy { id -> Feature.entries.indexOfFirst { it.summary == id } }
@@ -48,13 +48,14 @@ class LevelSummaryTest {
     @Test fun standardAddsTheStandardTools() {
         val adds = levelSummary(FeatureLevel.STANDARD).adds
         for (id in listOf(R.string.fl_split, R.string.fl_assemble, R.string.fl_layer_height, R.string.fl_calibration, R.string.fl_cut,
-            R.string.fl_paint_color, R.string.fl_paint_support, R.string.fl_shape_builder)) assertTrue("$id", id in adds)
+            R.string.fl_paint_color, R.string.fl_paint_support)) assertTrue("$id", id in adds)
+        assertEquals(OPENSCAD_ENABLED, R.string.fl_shape_builder in adds)
     }
 
     @Test fun standardHidesTheEverythingTools() {
         val hides = levelSummary(FeatureLevel.STANDARD).hides
-        for (id in listOf(R.string.fl_sculpt, R.string.fl_mesh_edit, R.string.fl_push_pull, R.string.fl_mesh_tools, R.string.fl_volumes,
-            R.string.fl_scad_code)) assertTrue("$id", id in hides)
+        for (id in listOf(R.string.fl_sculpt, R.string.fl_mesh_edit, R.string.fl_push_pull, R.string.fl_mesh_tools, R.string.fl_volumes)) assertTrue("$id", id in hides)
+        assertEquals(OPENSCAD_ENABLED, R.string.fl_scad_code in hides)
     }
 
     @Test fun simpleHidesTheStandardAndEverythingTools() {
@@ -67,6 +68,15 @@ class LevelSummaryTest {
     @Test fun sharedSummariesAreListedOnce() {
         assertEquals(1, levelSummary(FeatureLevel.STANDARD).hides.count { it == R.string.fl_mesh_tools })
         assertEquals(1, levelSummary(FeatureLevel.STANDARD).adds.count { it == R.string.fl_snap_lock })
+    }
+
+    @Test fun releasePickerDoesNotAdvertiseDisabledCad() {
+        if (!OPENSCAD_ENABLED) for (level in FeatureLevel.entries) {
+            val s = levelSummary(level)
+            val names = s.shows + s.adds + s.hides
+            assertTrue(names.intersect(setOf(R.string.fl_add_shape, R.string.fl_add_text,
+                R.string.fl_shape_builder, R.string.fl_scad_code, R.string.fl_builder_import_stl)).isEmpty())
+        }
     }
 
     @Test fun listsFollowTheRegistryOrder() {

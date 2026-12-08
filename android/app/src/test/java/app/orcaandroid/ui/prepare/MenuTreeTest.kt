@@ -8,6 +8,7 @@ import app.orcaandroid.scad.Shape
 import app.orcaandroid.scad.ShapeDesign
 import app.orcaandroid.ui.ChromeState
 import app.orcaandroid.ui.FeatureLevel
+import app.orcaandroid.ui.OPENSCAD_ENABLED
 import app.orcaandroid.ui.SceneState
 import app.orcaandroid.ui.Selection
 import app.orcaandroid.ui.Tool
@@ -44,7 +45,9 @@ class MenuTreeTest {
     )
 
     // ToolButtons: the Add menu (AddMenu in PrepareDialogs.kt) plus the View menu (ViewButtons).
-    private val add = setOf("launcher.import", "dialog.primitive", "dialog.text", "dialog.svg", "add.design", "dialog.samples", "dialog.calib")
+    private val cadAdd = setOf("dialog.primitive", "dialog.text", "add.design")
+    private val add = setOf("launcher.import", "dialog.svg", "dialog.samples", "dialog.calib") +
+        if (OPENSCAD_ENABLED) cadAdd else emptySet()
 
     // ToolButtons with a non-empty scene: Arrange, Auto orient, Select multiple, Snap, Move lock.
     private val arrange = setOf("scene.arrange", "scene.auto_orient", "scene.select_mode", "scene.snap", "scene.move_lock")
@@ -77,23 +80,31 @@ class MenuTreeTest {
     @Test fun oneObjectInTheRoom() {
         val s = state(listOf(obj(0)), sel = Selection(0))
         // The room owns Push / pull and Edit in builder; Edit shape replaces them.
-        assertCovers(s, add + view + oneObject + "room.open")
-        assertTrue("tool.mesh_edit" !in reachable(s) && "scad.edit_mesh" !in reachable(s))
+        if (OPENSCAD_ENABLED) {
+            assertCovers(s, add + view + oneObject + "room.open")
+            assertTrue("tool.mesh_edit" !in reachable(s) && "scad.edit_mesh" !in reachable(s))
+        } else {
+            assertCovers(s, add + view + oneObject + "tool.mesh_edit")
+            assertTrue("room.open" !in reachable(s) && "scad.edit_mesh" !in reachable(s))
+        }
     }
 
     @Test fun oneObjectWithoutTheRoom() {
         val s = state(listOf(obj(0)), sel = Selection(0), room = false)
-        assertCovers(s, add + view + oneObject + setOf("tool.mesh_edit", "scad.edit_mesh"))
+        assertCovers(s, add + view + oneObject + "tool.mesh_edit" + if (OPENSCAD_ENABLED) setOf("scad.edit_mesh") else emptySet())
+        assertEquals(OPENSCAD_ENABLED, "scad.edit_mesh" in reachable(s))
         assertTrue("room.open" !in reachable(s))
     }
 
     @Test fun oneDesignObject() {
-        assertCovers(state(listOf(designObj), sel = Selection(0)), add + view + oneObject + "room.open")
+        val s = state(listOf(designObj), sel = Selection(0))
+        assertCovers(s, add + view + oneObject + if (OPENSCAD_ENABLED) "room.open" else "tool.mesh_edit")
     }
 
     @Test fun oneCodeDesignObjectHasNoRoom() {
         val s = state(listOf(codeObj), sel = Selection(0))
-        assertCovers(s, add + view + oneObject + setOf("tool.mesh_edit", "scad.edit_mesh"))
+        assertCovers(s, add + view + oneObject + "tool.mesh_edit" + if (OPENSCAD_ENABLED) setOf("scad.edit_mesh") else emptySet())
+        assertEquals(OPENSCAD_ENABLED, "scad.edit_mesh" in reachable(s))
         assertTrue("room.open" !in reachable(s))
     }
 
@@ -156,7 +167,7 @@ class MenuTreeTest {
         val empty = state(listOf(obj(0)))
         val emptyTop = holdMenuTop(empty)
         assertEquals("plate.add.import", emptyTop.rows.first().id)
-        assertEquals(7, emptyTop.group)
+        assertEquals(if (OPENSCAD_ENABLED) 7 else 4, emptyTop.group)
         assertEquals(reachable(empty), reachableFrom(empty))
         // A drill-down from the hold menu's own top level.
         assertEquals(listOf("selection.align"), menuLevel(many, listOf("selection.align"), multiTop.rows).first)
@@ -204,8 +215,9 @@ class MenuTreeTest {
     @Test fun simpleKeepsTheBasics() {
         val s = levelState(FeatureLevel.SIMPLE, listOf(obj(0)), sel = Selection(0))
         val keys = reachable(s)
-        assertTrue(keys.containsAll(setOf("launcher.import", "dialog.primitive", "dialog.text", "dialog.samples", "scene.arrange", "scene.auto_orient",
+        assertTrue(keys.containsAll(setOf("launcher.import", "dialog.samples", "scene.arrange", "scene.auto_orient",
             "scene.select_mode", "scene.duplicate", "scene.delete", "scene.center", "scene.resize", "scene.rotate", "view.iso", "view.fit")))
+        assertEquals(OPENSCAD_ENABLED, keys.containsAll(setOf("dialog.primitive", "dialog.text")))
         assertTrue(keys.none { it == "tool.cut" || it == "tool.paint" || it == "dialog.svg" || it == "dialog.calib" || it == "view.section" })
     }
 
@@ -228,6 +240,13 @@ class MenuTreeTest {
         val everything = levelState(FeatureLevel.EVERYTHING, listOf(obj(0)), sel = Selection(0))
         assertEquals(flattenShown(default).map { it.id }, flattenShown(everything).map { it.id })
         assertTrue(flattenShown(default).any { it.id == "plate.edit.reshape" })
+    }
+
+    @Test fun releaseProfileHidesCadFromEverySelectionAndLevel() {
+        if (!OPENSCAD_ENABLED) for (level in FeatureLevel.entries) for (s in contexts(level)) {
+            val keys = reachable(s)
+            assertTrue("CAD actions exposed at $level: $keys", keys.intersect(cadAdd + setOf("room.open", "scad.edit_mesh")).isEmpty())
+        }
     }
 
     @Test fun idsAreUniqueAndScoped() {

@@ -1,5 +1,6 @@
 package app.orcaandroid.net
 
+import app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -98,7 +99,7 @@ object ObnCredentials {
         var text = original
         if (!Regex("""(?m)^\s*mqtt_keep_connection\s*=""").containsMatchIn(text))
             text = setKey(text, "mqtt_keep_connection", "0")
-        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) {
+        if (!CLOUD_ACCOUNTS_ENABLED) {
             text = setKey(text, "block_cloud", "1")
             text = setKey(text, "cloud_print", "lan_only")
         }
@@ -115,7 +116,7 @@ object ObnCredentials {
 
     fun cloudSettings(context: Context): CloudSettings {
         writeDefaultConf(context)
-        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return CloudSettings(false, false)
+        if (!CLOUD_ACCOUNTS_ENABLED) return CloudSettings(false, false)
         val text = File(dir(context), "obn.conf").readText()
         fun value(key: String) = Regex("""(?m)^\s*$key\s*=\s*(\S+)""").find(text)?.groupValues?.get(1)?.lowercase()
         // obn's defaults: block_cloud on; the app writes cloud_print = lan_only.
@@ -128,7 +129,7 @@ object ObnCredentials {
         writeDefaultConf(context)
         val conf = File(dir(context), "obn.conf")
         var text = conf.readText()
-        val allowCloud = app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED && settings.cloud
+        val allowCloud = CLOUD_ACCOUNTS_ENABLED && settings.cloud
         text = setKey(text, "block_cloud", if (allowCloud) "0" else "1")
         text = setKey(text, "cloud_print", if (allowCloud && settings.cloudPrint) "try_lan_first" else "lan_only")
         conf.writeText(text)

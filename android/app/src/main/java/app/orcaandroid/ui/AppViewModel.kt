@@ -1,5 +1,7 @@
 package app.orcaandroid.ui
 
+import app.orcaandroid.core.MODEL_BROWSER_ENABLED
+import app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -125,8 +127,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setScreen(screen: Screen) {
-        if (!app.orcaandroid.core.MODEL_BROWSER_ENABLED && screen == Screen.MODELS) return
-        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED && screen == Screen.DEVICE) return
+        if (!MODEL_BROWSER_ENABLED && screen == Screen.MODELS) return
+        if (!PRINTER_CONNECTIONS_ENABLED && screen == Screen.DEVICE) return
         if (screen != Screen.PREPARE && state.value.workspace.focus != null) closeRoom()
         store.update { it.copy(workspace = it.workspace.copy(tool = toolAfterScreenChange(it.chrome.screen, screen, it.workspace.tool)), chrome = it.chrome.copy(screen = screen)) }
     }
@@ -344,7 +346,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Shows [url] in the Models tab's browser. */
     fun openInModels(url: String) {
-        if (!app.orcaandroid.core.MODEL_BROWSER_ENABLED) return
+        if (!MODEL_BROWSER_ENABLED) return
         if (state.value.workspace.focus != null) closeRoom()
         store.update { it.copy(workspace = it.workspace.copy(tool = Tool.None), chrome = it.chrome.copy(modelsUrl = url, screen = Screen.MODELS)) }
     }

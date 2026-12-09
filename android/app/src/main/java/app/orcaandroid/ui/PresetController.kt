@@ -1,5 +1,7 @@
 package app.orcaandroid.ui
 
+import app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED
+import app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED
 import android.net.Uri
 import app.orcaandroid.R
 import app.orcaandroid.core.AppBackup
@@ -271,7 +273,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
      * external spool), picking presets like the desktop's filament sync (PresetBundle::sync_ams_list).
      */
     fun syncFilamentsFromPrinter() = store.launch(store.str(R.string.syncing_filaments)) {
-        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
+        if (!PRINTER_CONNECTIONS_ENABLED) return@launch
         val trays = device.loadedFilaments()
         if (trays.isEmpty()) {
             store.toast(store.str(R.string.sync_filaments_none))
@@ -319,14 +321,14 @@ class PresetController(private val store: Store, private val device: DeviceContr
      * user presets. Newer cloud versions replace local copies; presets made only in the app stay.
      */
     fun syncCloudPresets() = store.launch(store.str(R.string.syncing_cloud_presets)) {
-        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return@launch
+        if (!CLOUD_ACCOUNTS_ENABLED) return@launch
         val version = engine.vendorVersion("BBL")
         loadCloudPresets(R.plurals.cloud_presets_synced) { BambuAccount.cloudPresets(store.app, version) }
     }
 
     /** The same for the presets synced to the signed-in Orca Cloud account (pull only). */
     fun syncOrcaCloudPresets() = store.launch(store.str(R.string.syncing_orca_cloud_presets)) {
-        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return@launch
+        if (!CLOUD_ACCOUNTS_ENABLED) return@launch
         loadCloudPresets(R.plurals.orca_cloud_presets_synced) { app.orcaandroid.net.OrcaCloud.cloudPresets(store.app) }
     }
 
@@ -336,7 +338,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
      * a newer one (409) the preset is left as it is and reported. Deletions are never uploaded.
      */
     fun uploadOrcaCloudPresets() = store.launch(store.str(R.string.uploading_orca_cloud_presets)) {
-        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return@launch
+        if (!CLOUD_ACCOUNTS_ENABLED) return@launch
         val user = withContext(Dispatchers.IO) { app.orcaandroid.net.OrcaCloud.user(store.app) }
             ?: throw OrcaException(store.str(R.string.orca_cloud_sign_in_first))
         val uploads = engine.cloudUploads(user.id)

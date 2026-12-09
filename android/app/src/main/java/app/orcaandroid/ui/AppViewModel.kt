@@ -13,6 +13,7 @@ import app.orcaandroid.ai.McpServer
 import app.orcaandroid.ai.McpTools
 import app.orcaandroid.core.AI_TOOLS_PORT
 import app.orcaandroid.core.AI_MCP_ENABLED
+import app.orcaandroid.core.ONLINE_PROFILE_UPDATES_ENABLED
 import app.orcaandroid.core.ThemeMode
 import app.orcaandroid.core.Translator
 import app.orcaandroid.scad.ScadDesign
@@ -105,7 +106,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { files.restoreSession() }.onFailure { android.util.Log.w("Orca", "session not restored", it) }
             store.update { it.copy(chrome = it.chrome.copy(phase = Phase.READY)) }
             startPlugins()
-            presets.autoCheckProfileUpdates()
+            if (ONLINE_PROFILE_UPDATES_ENABLED) presets.autoCheckProfileUpdates()
         }
     }
 

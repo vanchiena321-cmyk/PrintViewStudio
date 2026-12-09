@@ -600,6 +600,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
     // --- Profile updates -----------------------------------------------------------------------------
 
     fun checkProfileUpdates() = store.launch(store.str(R.string.checking_updates)) {
+        if (!app.orcaandroid.core.ONLINE_PROFILE_UPDATES_ENABLED) return@launch
         val updates = resources.checkProfileUpdates()
         settings.lastProfileCheck = System.currentTimeMillis()
         store.update { it.copy(device = it.device.copy(profileUpdates = updates)) }
@@ -608,6 +609,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
 
     /** At most once a day, quietly in the background: found updates show as a chip on Prepare. */
     fun autoCheckProfileUpdates() {
+        if (!app.orcaandroid.core.ONLINE_PROFILE_UPDATES_ENABLED) return
         val now = System.currentTimeMillis()
         if (now - settings.lastProfileCheck < 24 * 3600_000L) return
         store.container.appScope.launch {
@@ -619,6 +621,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
 
     /** Installs the found updates in the background; the app stays usable meanwhile. */
     fun installProfileUpdates() {
+        if (!app.orcaandroid.core.ONLINE_PROFILE_UPDATES_ENABLED) return
         if (store.value.device.profileUpdateProgress != null) return
         store.launch {
             try {

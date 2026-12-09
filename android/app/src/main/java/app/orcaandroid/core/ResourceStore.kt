@@ -108,6 +108,7 @@ class ResourceStore(private val context: Context) {
 
     /** Vendors whose profiles in the OrcaSlicer repository are newer than the installed ones. */
     suspend fun checkProfileUpdates(): List<ProfileUpdate> = withContext(Dispatchers.IO) {
+        if (!ONLINE_PROFILE_UPDATES_ENABLED) return@withContext emptyList<ProfileUpdate>()
         installedVendorIds().map { id ->
             async {
                 val remote = runCatching { JSONObject(fetch("$RAW/resources/profiles/${enc(id)}.json")).optString("version") }.getOrNull()
@@ -124,6 +125,7 @@ class ResourceStore(private val context: Context) {
      * downloaded (usually a few, out of thousands for some vendors), several at a time.
      */
     suspend fun updateVendor(id: String, onProgress: (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
+        check(ONLINE_PROFILE_UPDATES_ENABLED) { "Online profile updates are disabled in this edition" }
         val listing = JSONArray(fetch("$API/contents/resources/profiles?ref=$BRANCH"))
         val dirSha = listing.map { it as JSONObject }.firstOrNull { it.getString("name") == id && it.getString("type") == "dir" }
             ?.getString("sha") ?: throw OrcaException("No profiles for $id in the OrcaSlicer repository")
@@ -224,10 +226,13 @@ class ResourceStore(private val context: Context) {
 
         fun enc(s: String) = Uri.encode(s)
 
-        fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+        fun open(url: String): HttpURLConnection {
+            check(ONLINE_PROFILE_UPDATES_ENABLED) { "Online profile updates are disabled in this edition" }
+            return (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 60_000
-            setRequestProperty("User-Agent", "Orca-Android")
+                setRequestProperty("User-Agent", "Orca-Android")
+            }
         }
 
         fun fetch(url: String): String {

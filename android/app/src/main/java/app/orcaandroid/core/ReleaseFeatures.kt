@@ -11,3 +11,6 @@ const val MODEL_BROWSER_ENABLED = false
 
 /** Offline-first Play beta: no AI/MCP server, including local and LAN listeners. */
 const val AI_MCP_ENABLED = false
+
+/** Offline Play release: printer profiles are bundled or imported from local files only. */
+const val ONLINE_PROFILE_UPDATES_ENABLED = false

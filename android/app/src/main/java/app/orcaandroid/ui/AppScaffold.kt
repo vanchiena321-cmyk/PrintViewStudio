@@ -129,7 +129,7 @@ private val DESTINATIONS = listOf(
     Destination(Screen.DEVICE, R.string.tab_device, Icons.Outlined.Print),
     Destination(Screen.MODELS, R.string.tab_models, Icons.Outlined.Public),
     Destination(Screen.MORE, R.string.tab_more, Icons.Outlined.MoreHoriz),
-).filter { app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED || it.screen != Screen.DEVICE }
+).filter { (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED || it.screen != Screen.DEVICE) && (app.orcaandroid.core.MODEL_BROWSER_ENABLED || it.screen != Screen.MODELS) }
 
 /** Width from which the app uses the side-by-side tablet layout. */
 val WIDE_LAYOUT = 840.dp
@@ -164,7 +164,7 @@ private fun MainLayout(state: UiState, vm: AppViewModel) {
     val browser = remember(dark) { lazy { ModelBrowser(context, vm, dark) } }
     DisposableEffect(browser) { onDispose { if (browser.isInitialized()) browser.value.destroy() } }
     LaunchedEffect(browser, state.chrome.modelsUrl) {
-        state.chrome.modelsUrl?.let { browser.value.openUrl(it); vm.modelsUrlOpened() }
+        state.chrome.modelsUrl?.let { if (app.orcaandroid.core.MODEL_BROWSER_ENABLED) browser.value.openUrl(it); vm.modelsUrlOpened() }
     }
     // Back leads home: other tabs return to Prepare, and Prepare drops the tool and selection
     // first (as Esc does). Screens composed below (the Models browser) take back before this.
@@ -211,7 +211,7 @@ private fun MainLayout(state: UiState, vm: AppViewModel) {
                     Screen.PREPARE, Screen.PREVIEW -> Workspace(state, vm, wide)
                     Screen.DEVICE -> if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) Themed(Region.DEVICE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { DeviceScreen(state, vm) } } else Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { HomeScreen(state, vm) }
                     // The Models toolbar uses the camera strip itself (SplitAroundCutout), so no belowHole here.
-                    Screen.MODELS -> Themed(Region.MODELS, Modifier.fillMaxSize(), fill = true) { ModelsScreen(browser.value) }
+                    Screen.MODELS -> if (app.orcaandroid.core.MODEL_BROWSER_ENABLED) Themed(Region.MODELS, Modifier.fillMaxSize(), fill = true) { ModelsScreen(browser.value) } else Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { HomeScreen(state, vm) }
                     Screen.MORE -> Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { MoreScreen(state, vm) } }
                 }
             }

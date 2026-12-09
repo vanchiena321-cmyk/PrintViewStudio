@@ -772,5 +772,16 @@
     <string name="pv_scad_disabled">Phiên bản này không hỗ trợ tệp SCAD. Hãy mở STL hoặc 3MF.</string>
     <string name="pv_coach_export">Đã cắt lớp xong. Hãy lưu G-code thành tệp.</string>
     <string name="pv_export_gcode">Lưu G-code</string>
+    <string name="feature_level_simple">Cơ bản</string>
+    <string name="feature_level_standard">Tiêu chuẩn</string>
+    <string name="feature_level_everything">Nâng cao</string>
+    <string name="feature_level_title">Chế độ làm việc</string>
+    <string name="feature_level_note">Có thể đổi chế độ bất cứ lúc nào. Dự án và cài đặt được giữ nguyên.</string>
+    <string name="feature_level_dialog_title">Chọn chế độ làm việc</string>
+    <string name="feature_level_dialog_hint">Có thể thay đổi trong More &gt; Chế độ làm việc.</string>
+    <string name="pv_mode_basic_description">Công cụ cơ bản để xem, chỉnh sửa và cắt lớp mô hình.</string>
+    <string name="pv_mode_standard_description">Chỉnh sửa mô hình, tô màu và cắt lớp nâng cao.</string>
+    <string name="pv_mode_advanced_description">Chỉnh sửa lưới 3D nâng cao và các công cụ bổ sung.</string>
+    <string name="pv_mode_recommended">Khuyên dùng</string>
 </resources>
 

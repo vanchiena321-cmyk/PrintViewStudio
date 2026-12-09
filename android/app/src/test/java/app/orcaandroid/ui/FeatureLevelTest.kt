@@ -56,6 +56,17 @@ class FeatureLevelTest {
         assertTrue(s.shows(Feature.ADD_SVG))
     }
 
+    @Test fun releaseOmitsDisabledPrinterAndModelBrowserFeatures() {
+        for (level in FeatureLevel.entries) {
+            assertFalse(at(level).shows(Feature.PRINT_SEND))
+            assertFalse(at(level).shows(Feature.MODELS_TAB))
+            val summary = levelSummary(level)
+            val labels = summary.shows + summary.adds + summary.hides
+            assertFalse(labels.contains(Feature.PRINT_SEND.summary))
+            assertFalse(labels.contains(Feature.MODELS_TAB.summary))
+        }
+    }
+
     @Test fun everyFeatureHasASummaryAndEveryLevelAName() {
         assertTrue(Feature.entries.all { it.summary != 0 })
         assertTrue(FeatureLevel.entries.all { it.label != 0 })

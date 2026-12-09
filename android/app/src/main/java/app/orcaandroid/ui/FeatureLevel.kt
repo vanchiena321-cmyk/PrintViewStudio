@@ -86,10 +86,13 @@ enum class Feature(val level: FeatureLevel, @StringRes val summary: Int) {
 /** Release profile: the CAD engine is not shipped in the first Play beta. */
 const val OPENSCAD_ENABLED = false
 
-fun Feature.availableInRelease(): Boolean = OPENSCAD_ENABLED || this !in setOf(
+fun Feature.availableInRelease(): Boolean = when (this) {
+    Feature.PRINT_SEND -> app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED
+    Feature.MODELS_TAB -> app.orcaandroid.core.MODEL_BROWSER_ENABLED
     Feature.ADD_SHAPE, Feature.ADD_TEXT, Feature.SHAPE_BUILDER,
-    Feature.SCAD_CODE, Feature.SCAD_CUSTOMIZER, Feature.BUILDER_IMPORT_STL,
-)
+    Feature.SCAD_CODE, Feature.SCAD_CUSTOMIZER, Feature.BUILDER_IMPORT_STL -> OPENSCAD_ENABLED
+    else -> true
+}
 
 fun UiState.shows(f: Feature): Boolean = f.availableInRelease() && chrome.featureLevel >= f.level
 

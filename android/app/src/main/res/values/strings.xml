@@ -1433,9 +1433,9 @@
     <string name="scad_closing">Placing your last change…</string>
     <string name="shape_reading_mesh">Reading the model\'s parts…</string>
     <!-- Feature levels (ui/FeatureLevel.kt): level names and the short tool names the picker lists -->
-    <string name="feature_level_simple">Simple</string>
+    <string name="feature_level_simple">Basic</string>
     <string name="feature_level_standard">Standard</string>
-    <string name="feature_level_everything">Everything</string>
+    <string name="feature_level_everything">Advanced</string>
     <string name="fl_import">import</string>
     <string name="fl_samples">sample models</string>
     <string name="fl_add_shape">add shapes</string>
@@ -1486,13 +1486,13 @@
     <string name="fl_design_mode">design mode</string>
     <string name="fl_tuning">tuning</string>
     <string name="fl_experimental">experimental settings</string>
-    <string name="feature_level_title">Tools to show</string>
-    <string name="feature_level_note">Hidden tools leave the menus. Your projects keep everything, and you can switch back any time.</string>
+    <string name="feature_level_title">Workspace mode</string>
+    <string name="feature_level_note">Switch modes anytime. Your projects and settings are preserved.</string>
     <string name="feature_level_shows">Shows: %1$s</string>
     <string name="feature_level_adds">Adds: %1$s</string>
     <string name="feature_level_hides">Hides: %1$s</string>
-    <string name="feature_level_dialog_title">How many tools do you want to see?</string>
-    <string name="feature_level_dialog_hint">You can change this later in More &gt; Tools to show.</string>
+    <string name="feature_level_dialog_title">Choose your workspace mode</string>
+    <string name="feature_level_dialog_hint">Change this anytime in More &gt; Workspace mode.</string>
     <string name="feature_level_continue">Continue</string>
     <string name="about_tagline">Design · Edit · Slice · 3D print</string>
     <string name="about_details">Credits and source details</string>
@@ -1505,5 +1505,9 @@
     <string name="pv_scad_disabled">SCAD source files are not supported in this edition. Import STL or 3MF instead.</string>
     <string name="pv_coach_export">Your slice is ready. Save the G-code to a file.</string>
     <string name="pv_export_gcode">Save G-code</string>
+    <string name="pv_mode_basic_description">Essential tools for viewing, editing and slicing models.</string>
+    <string name="pv_mode_standard_description">Model editing, painting and advanced slicing.</string>
+    <string name="pv_mode_advanced_description">Advanced mesh editing and additional workspace tools.</string>
+    <string name="pv_mode_recommended">Recommended</string>
 </resources>
 

@@ -726,9 +726,9 @@
     <string name="camera_rejected">Der Drucker hat die Verbindung abgelehnt. Prüfe den Zugangscode.</string>
     <string name="camera_broken">Die Kameraverbindung wurde getrennt. Mit Start erneut versuchen.</string>
     <!-- Feature levels (ui/FeatureLevel.kt): level names and the short tool names the picker lists -->
-    <string name="feature_level_simple">Einfach</string>
+    <string name="feature_level_simple">Basis</string>
     <string name="feature_level_standard">Standard</string>
-    <string name="feature_level_everything">Alles</string>
+    <string name="feature_level_everything">Erweitert</string>
     <string name="fl_import">Import</string>
     <string name="fl_samples">Beispielmodelle</string>
     <string name="fl_add_shape">Formen hinzufügen</string>
@@ -779,12 +779,16 @@
     <string name="fl_design_mode">Design-Modus</string>
     <string name="fl_tuning">Feinabstimmung</string>
     <string name="fl_experimental">Experimentelle Einstellungen</string>
-    <string name="feature_level_title">Angezeigte Werkzeuge</string>
-    <string name="feature_level_note">Ausgeblendete Werkzeuge verschwinden aus den Menüs. Deine Projekte behalten alles, und du kannst jederzeit zurückwechseln.</string>
+    <string name="feature_level_title">Arbeitsmodus</string>
+    <string name="feature_level_note">Wechsle jederzeit den Modus. Projekte und Einstellungen bleiben erhalten.</string>
     <string name="feature_level_shows">Zeigt: %1$s</string>
     <string name="feature_level_adds">Dazu kommen: %1$s</string>
     <string name="feature_level_hides">Blendet aus: %1$s</string>
-    <string name="feature_level_dialog_title">Wie viele Werkzeuge möchtest du sehen?</string>
-    <string name="feature_level_dialog_hint">Das kannst du später unter Mehr &gt; Angezeigte Werkzeuge ändern.</string>
+    <string name="feature_level_dialog_title">Wähle deinen Arbeitsmodus</string>
+    <string name="feature_level_dialog_hint">Ändere den Modus jederzeit unter Mehr &gt; Arbeitsmodus.</string>
     <string name="feature_level_continue">Weiter</string>
+    <string name="pv_mode_basic_description">Grundlegende Werkzeuge zum Anzeigen, Bearbeiten und Slicen.</string>
+    <string name="pv_mode_standard_description">Modellbearbeitung, Bemalen und erweitertes Slicing.</string>
+    <string name="pv_mode_advanced_description">Erweiterte Netzbearbeitung und zusätzliche Werkzeuge.</string>
+    <string name="pv_mode_recommended">Empfohlen</string>
 </resources>

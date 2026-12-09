@@ -38,3 +38,6 @@ Disable physical-printer navigation, connection setup, discovery, upload/start-p
 
 ## 0.20.9-beta: local model files only
 Disable the Models navigation destination, internal model-browser URL entry point, WebView initialization via screen/URL routing, and model-browser MCP actions using MODEL_BROWSER_ENABLED. Retain local file import, personal workshop model library, offline slicing and export. Main tabs: Home, Prepare, Preview, More. External support links and profile updates remain available; this is not a blanket assertion of no network use. Verify the four-tab UI, local import, slicing and export on a fresh install and upgrade before submitting Play declarations.
+
+## 0.20.10-beta: compact workspace mode picker
+Rename displayed modes Basic / Standard / Advanced without changing stored enum keys or feature levels. Short descriptions in English, Vietnamese and German; Standard marked recommended. Existing settings migration already selects Standard for clean installs; preserve existing users' selected levels. Exclude disabled printer send and model browser from the feature registry summaries. Add regression test for disabled features. No changes to slicing or enabled tools. Verify narrow screens, large text, first-run picker and More settings after build.

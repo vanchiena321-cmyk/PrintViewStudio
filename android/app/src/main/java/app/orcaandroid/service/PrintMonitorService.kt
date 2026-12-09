@@ -40,6 +40,10 @@ class PrintMonitorService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val printer = intent?.getStringExtra(EXTRA_PRINTER)
         when (intent?.action) {
             ACTION_PAUSE, ACTION_RESUME, ACTION_CANCEL -> {

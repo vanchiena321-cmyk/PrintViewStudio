@@ -770,5 +770,7 @@
     <string name="pv_app_language">Ngôn ngữ ứng dụng</string>
     <string name="pv_coach_import">Mở mô hình 3D để bắt đầu.</string>
     <string name="pv_scad_disabled">Phiên bản này không hỗ trợ tệp SCAD. Hãy mở STL hoặc 3MF.</string>
+    <string name="pv_coach_export">Đã cắt lớp xong. Hãy lưu G-code thành tệp.</string>
+    <string name="pv_export_gcode">Lưu G-code</string>
 </resources>
 

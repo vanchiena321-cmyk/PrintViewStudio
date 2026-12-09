@@ -129,7 +129,7 @@ private val DESTINATIONS = listOf(
     Destination(Screen.DEVICE, R.string.tab_device, Icons.Outlined.Print),
     Destination(Screen.MODELS, R.string.tab_models, Icons.Outlined.Public),
     Destination(Screen.MORE, R.string.tab_more, Icons.Outlined.MoreHoriz),
-)
+).filter { app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED || it.screen != Screen.DEVICE }
 
 /** Width from which the app uses the side-by-side tablet layout. */
 val WIDE_LAYOUT = 840.dp
@@ -209,7 +209,7 @@ private fun MainLayout(state: UiState, vm: AppViewModel) {
                 when (state.chrome.screen) {
                     Screen.HOME -> Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { HomeScreen(state, vm) }
                     Screen.PREPARE, Screen.PREVIEW -> Workspace(state, vm, wide)
-                    Screen.DEVICE -> Themed(Region.DEVICE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { DeviceScreen(state, vm) } }
+                    Screen.DEVICE -> if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) Themed(Region.DEVICE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { DeviceScreen(state, vm) } } else Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { HomeScreen(state, vm) }
                     // The Models toolbar uses the camera strip itself (SplitAroundCutout), so no belowHole here.
                     Screen.MODELS -> Themed(Region.MODELS, Modifier.fillMaxSize(), fill = true) { ModelsScreen(browser.value) }
                     Screen.MORE -> Themed(Region.MORE, Modifier.fillMaxSize(), fill = true) { Box(belowHole) { MoreScreen(state, vm) } }

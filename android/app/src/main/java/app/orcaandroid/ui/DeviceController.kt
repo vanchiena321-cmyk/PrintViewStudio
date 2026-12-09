@@ -35,6 +35,7 @@ class DeviceController(private val store: Store) {
     lateinit var files: FileController
 
     fun setConnection(connection: PrinterConnection?) {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return
         val printer = store.value.device.printer ?: return
         settings.setConnection(printer, connection)
         store.update { it.copy(device = it.device.copy(connection = connection)) }
@@ -42,6 +43,7 @@ class DeviceController(private val store: Store) {
 
     /** Loads the saved connection of the printer and the print host its preset names, if any. */
     fun refreshConnection() = store.update { s ->
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@update s.copy(device = s.device.copy(connection = null, suggestedConnection = null, printerStatus = null, printerStatusError = null, discovered = emptyList(), discovering = false, upload = null, amsPrompt = null, mismatchPrompt = null))
         val values = s.device.presetValues[PresetType.PRINTER].orEmpty()
         val host = values["print_host"].orEmpty().trim('"')
         val suggested = if (host.isBlank()) null else PrinterConnection(
@@ -58,6 +60,7 @@ class DeviceController(private val store: Store) {
     private var discoveryJob: Job? = null
 
     fun startDiscovery() {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return
         if (discoveryJob?.isActive == true) return
         store.update { it.copy(device = it.device.copy(discovered = emptyList(), discovering = true)) }
         discoveryJob = store.scope.launch {
@@ -79,6 +82,7 @@ class DeviceController(private val store: Store) {
      * desktop's print dialog does; [confirmPrint] then starts it.
      */
     fun upload(startPrint: Boolean, confirmed: Boolean = false) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val s = store.value
         val result = s.slicing.shownResult ?: return@launch
         val connection = s.device.connection ?: return@launch
@@ -124,6 +128,7 @@ class DeviceController(private val store: Store) {
 
     /** Sends a file of the print history again and starts it. */
     fun reprint(entry: PrintHistoryEntry) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val connection = store.value.device.connection ?: return@launch
         if (store.value.device.upload is UploadState.Running) return@launch
         val file = store.printHistory.file(entry) ?: return@launch store.toast(store.str(R.string.history_file_missing))
@@ -168,6 +173,7 @@ class DeviceController(private val store: Store) {
 
     /** Starts the print waiting in [UiState.amsPrompt] with [choice] (filament slot → tray). */
     fun confirmPrint(choice: Map<Int, PrinterTray>) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val prompt = store.value.device.amsPrompt ?: return@launch
         val connection = store.value.device.connection ?: return@launch
         val (file, name) = pendingPrint ?: return@launch
@@ -201,9 +207,10 @@ class DeviceController(private val store: Store) {
     }
 
     /** Shows the print progress as a notification (foreground service). */
-    fun monitorPrinter() = store.value.device.printer?.let { runCatching { PrintMonitorService.start(store.app, it) } }
+    fun monitorPrinter() = store.value.device.printer?.takeIf { app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED }?.let { runCatching { PrintMonitorService.start(store.app, it) } }
 
     fun controlJob(action: PrintHost.JobAction) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val connection = store.value.device.connection ?: return@launch
         withHost(connection) { it.control(action) }
         refreshStatus()
@@ -211,6 +218,7 @@ class DeviceController(private val store: Store) {
 
     /** Sends a manual control (temperature, speed, fan, light, jog); the status poll shows the printer's report of it. */
     fun sendControl(control: PrinterControl) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val connection = store.value.device.connection ?: return@launch
         val result = runCatching {
             withHost(connection) { host ->
@@ -223,6 +231,7 @@ class DeviceController(private val store: Store) {
 
     /** Answers the printer's prompt for [alert] with one of its buttons, as the desktop's error dialog does. */
     fun answerAlert(alert: PrinterAlert, button: Int) = store.launch {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val connection = store.value.device.connection ?: return@launch
         val status = store.value.device.printerStatus ?: return@launch
         val command = BambuReport.alertCommand(button, alert, status) ?: return@launch
@@ -239,6 +248,7 @@ class DeviceController(private val store: Store) {
      * changes are not missed between polls.
      */
     suspend fun pollStatus() {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return
         polling = true
         try {
             while (true) {
@@ -257,6 +267,7 @@ class DeviceController(private val store: Store) {
     }
 
     private suspend fun refreshNow() {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return
         val connection = store.value.device.connection ?: return
         val result = withHost(connection) { host -> runCatching { host.status()?.let { HmsCatalog.describe(store.app, connection.serial, it) } } }
         store.container.printerStatus.value = result.getOrNull()
@@ -275,6 +286,7 @@ class DeviceController(private val store: Store) {
     private var live: Pair<PrinterConnection, PrintHost>? = null
 
     private suspend fun <T> withHost(connection: PrinterConnection, block: (PrintHost) -> T): T = withContext(Dispatchers.IO) {
+        check(app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) { "Printer connections are disabled in this edition" }
         if (!polling) {
             val host = PrintHost.create(connection)
             try { block(host) } finally { host.close() }

@@ -320,6 +320,7 @@ fun PrepareOverlay(state: UiState, vm: AppViewModel, view: PlateView?, wide: Boo
 @Composable
 private fun CoachStrip(state: UiState, vm: AppViewModel) {
     val importCoach = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) vm.files.openModels(it) }
+    val exportCoach = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x.gcode")) { it?.let(vm.files::saveGcode) }
     // With auto-slice the result arrives by itself, so step 2 stays up until it has: no jump from 1 to 3 (U-18).
     val step = when {
         state.workspace.scene.isEmpty -> 1
@@ -332,11 +333,11 @@ private fun CoachStrip(state: UiState, vm: AppViewModel) {
                 Text(stringResource(when (step) {
                     1 -> if (app.orcaandroid.ui.OPENSCAD_ENABLED) R.string.coach_add else R.string.pv_coach_import
                     2 -> if (state.slicing.autoSlice) R.string.coach_slice_auto else R.string.coach_slice
-                    else -> R.string.coach_send
+                    else -> if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) R.string.coach_send else R.string.pv_coach_export
                 }), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall)
                 when (step) {
                     1 -> androidx.compose.material3.TextButton(onClick = { if (app.orcaandroid.ui.OPENSCAD_ENABLED) vm.scad.addShapeDesign("cube", app.orcaandroid.core.Vec3(25f, 25f, 25f), 0f) else importCoach.launch(arrayOf("*/*")) }) { Text(stringResource(if (app.orcaandroid.ui.OPENSCAD_ENABLED) R.string.coach_add_button else R.string.import_model)) }
-                    3 -> androidx.compose.material3.TextButton(onClick = { vm.setScreen(Screen.DEVICE) }) { Text(stringResource(R.string.coach_send_button)) }
+                    3 -> androidx.compose.material3.TextButton(onClick = { if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) vm.setScreen(Screen.DEVICE) else exportCoach.launch(vm.files.gcodeFileName()) }) { Text(stringResource(if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) R.string.coach_send_button else R.string.pv_export_gcode)) }
                 }
                 androidx.compose.material3.IconButton(onClick = vm::dismissCoach) { Icon(Icons.Default.Close, stringResource(R.string.coach_close)) }
             }

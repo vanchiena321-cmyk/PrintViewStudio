@@ -1503,5 +1503,7 @@
     <string name="pv_app_language">App language</string>
     <string name="pv_coach_import">Import a 3D model to get started.</string>
     <string name="pv_scad_disabled">SCAD source files are not supported in this edition. Import STL or 3MF instead.</string>
+    <string name="pv_coach_export">Your slice is ready. Save the G-code to a file.</string>
+    <string name="pv_export_gcode">Save G-code</string>
 </resources>
 

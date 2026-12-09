@@ -167,31 +167,33 @@ private fun Actions(state: UiState, vm: AppViewModel, r: SliceResult) {
     val connection = state.device.connection
     val upload = state.device.upload
 
-    if (connection?.isConfigured == true && connection.type.canUpload) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { vm.device.upload(true) }, enabled = upload !is UploadState.Running, modifier = Modifier.weight(1f)) {
-                Icon(Icons.Default.PlayArrow, null); Text(stringResource(R.string.print))
+    if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) {
+        if (connection?.isConfigured == true && connection.type.canUpload) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { vm.device.upload(true) }, enabled = upload !is UploadState.Running, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Default.PlayArrow, null); Text(stringResource(R.string.print))
+                }
+                FilledTonalButton(onClick = { vm.device.upload(false) }, enabled = upload !is UploadState.Running, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.AutoMirrored.Filled.Send, null); Text(stringResource(R.string.send))
+                }
             }
-            FilledTonalButton(onClick = { vm.device.upload(false) }, enabled = upload !is UploadState.Running, modifier = Modifier.weight(1f)) {
-                Icon(Icons.AutoMirrored.Filled.Send, null); Text(stringResource(R.string.send))
+        } else {
+            // A "web UI only" connection cannot receive files; say so instead of asking to connect.
+            val label = if (connection?.isConfigured == true) stringResource(R.string.connection_cannot_upload, connection.type.label)
+            else stringResource(R.string.connect_printer)
+            OutlinedButton(onClick = { vm.setScreen(Screen.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+        }
+        state.device.amsPrompt?.let { AmsMappingDialog(it, vm) }
+        state.device.mismatchPrompt?.let { MismatchDialog(it, vm) }
+        when (upload) {
+            is UploadState.Running -> LinearProgressIndicator(progress = { upload.progress }, modifier = Modifier.fillMaxWidth())
+            is UploadState.Done -> {
+                Text(upload.message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                // Like the site's slicer logger, which asks after each slice: log what was just sent.
+                TextButton(onClick = vm.files::logPrintToFilamentProfiles) { Text(stringResource(R.string.fp_log_print)) }
             }
+            null -> {}
         }
-    } else {
-        // A "web UI only" connection cannot receive files; say so instead of asking to connect.
-        val label = if (connection?.isConfigured == true) stringResource(R.string.connection_cannot_upload, connection.type.label)
-        else stringResource(R.string.connect_printer)
-        OutlinedButton(onClick = { vm.setScreen(Screen.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
-    }
-    state.device.amsPrompt?.let { AmsMappingDialog(it, vm) }
-    state.device.mismatchPrompt?.let { MismatchDialog(it, vm) }
-    when (upload) {
-        is UploadState.Running -> LinearProgressIndicator(progress = { upload.progress }, modifier = Modifier.fillMaxWidth())
-        is UploadState.Done -> {
-            Text(upload.message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-            // Like the site's slicer logger, which asks after each slice: log what was just sent.
-            TextButton(onClick = vm.files::logPrintToFilamentProfiles) { Text(stringResource(R.string.fp_log_print)) }
-        }
-        null -> {}
     }
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(onClick = { saveGcode.launch(vm.files.gcodeFileName()) }) { Icon(Icons.Default.Save, null); Text(" G-code") }

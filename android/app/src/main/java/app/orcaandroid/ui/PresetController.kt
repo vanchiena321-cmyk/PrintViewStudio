@@ -271,6 +271,7 @@ class PresetController(private val store: Store, private val device: DeviceContr
      * external spool), picking presets like the desktop's filament sync (PresetBundle::sync_ams_list).
      */
     fun syncFilamentsFromPrinter() = store.launch(store.str(R.string.syncing_filaments)) {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) return@launch
         val trays = device.loadedFilaments()
         if (trays.isEmpty()) {
             store.toast(store.str(R.string.sync_filaments_none))

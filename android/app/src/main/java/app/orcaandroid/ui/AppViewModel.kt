@@ -125,6 +125,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setScreen(screen: Screen) {
+        if (!app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED && screen == Screen.DEVICE) return
         if (screen != Screen.PREPARE && state.value.workspace.focus != null) closeRoom()
         store.update { it.copy(workspace = it.workspace.copy(tool = toolAfterScreenChange(it.chrome.screen, screen, it.workspace.tool)), chrome = it.chrome.copy(screen = screen)) }
     }

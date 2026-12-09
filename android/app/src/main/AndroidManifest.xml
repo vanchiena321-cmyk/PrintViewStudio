@@ -17,7 +17,6 @@
     <!-- Slicing continues in the background; print progress is shown as a notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
@@ -97,6 +96,7 @@
             android:process=":scad" />
         <receiver
             android:name=".service.PrintWidget"
+            android:enabled="false"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -107,8 +107,8 @@
         </receiver>
         <service
             android:name=".service.PrintMonitorService"
-            android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:enabled="false"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -131,7 +131,9 @@ interface PrintHost {
     enum class JobAction { PAUSE, RESUME, CANCEL }
 
     companion object {
-        fun create(c: PrinterConnection): PrintHost = when (c.type) {
+        fun create(c: PrinterConnection): PrintHost {
+            check(app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) { "Printer connections are disabled in this edition" }
+            return when (c.type) {
             HostType.MOONRAKER -> MoonrakerHost(c)
             HostType.OCTOPRINT -> OctoPrintHost(c)
             HostType.PRUSALINK -> PrusaLinkHost(c)
@@ -142,6 +144,7 @@ interface PrintHost {
             HostType.BAMBU -> BambuHost(c)
             HostType.BAMBU_SIGNED -> ObnHost(c)
             HostType.OTHER -> WebOnlyHost(c)
+            }
         }
     }
 }

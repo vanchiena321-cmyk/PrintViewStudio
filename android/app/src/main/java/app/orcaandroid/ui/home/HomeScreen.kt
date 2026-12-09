@@ -100,7 +100,7 @@ fun HomeScreen(state: UiState, vm: AppViewModel) {
             }
         }
         item { app.orcaandroid.ui.studio.StudioBetaPanel(state, vm) }
-        item { FilledTonalButton(onClick = { vm.setScreen(Screen.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tab_device)) } }
+        if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED) item { FilledTonalButton(onClick = { vm.setScreen(Screen.DEVICE) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tab_device)) } }
         if (state.chrome.recents.isNotEmpty()) item { Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         items(state.chrome.recents.take(6), key = { it.uri }) { recent ->
             Card(Modifier.fillMaxWidth().clickable { vm.files.openRecent(recent) }) { Text(recent.name, Modifier.padding(16.dp), maxLines = 1) }

@@ -309,7 +309,7 @@ private fun FilamentSlots(state: UiState, vm: AppViewModel, userGroup: String, v
     if (newMix) MixDialog(state.device.filaments, state.device.filaments.size, state.device.value(PresetType.PRINT, "enable_mixed_color_sublayer") == "1",
         { parts, sub -> if (parts != null) vm.presets.addMix(parts, sub) }) { newMix = false }
     // Like the desktop's filament sync: take the slots from what the connected Bambu printer has loaded.
-    if (state.device.connection?.type == HostType.BAMBU || state.device.connection?.type == HostType.BAMBU_SIGNED) {
+    if (app.orcaandroid.core.PRINTER_CONNECTIONS_ENABLED && (state.device.connection?.type == HostType.BAMBU || state.device.connection?.type == HostType.BAMBU_SIGNED)) {
         OutlinedButton(onClick = vm.presets::syncFilamentsFromPrinter) { Icon(Icons.Default.Sync, null); Text(stringResource(R.string.sync_filaments)) }
     }
     // A prime tower position already set on the plate is project data: it stays at every level.

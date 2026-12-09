@@ -652,7 +652,7 @@ private fun GlobalDialogs(state: UiState, vm: AppViewModel) {
             confirmButton = { TextButton(onClick = vm::dismissError) { Text(stringResource(R.string.ok)) } },
         )
     }
-    state.chrome.aiConfirm?.let { text ->
+    if (app.orcaandroid.core.AI_MCP_ENABLED) state.chrome.aiConfirm?.let { text ->
         AlertDialog(
             onDismissRequest = {},
             title = { Text(stringResource(R.string.ai_confirm_title)) },

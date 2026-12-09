@@ -137,7 +137,7 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
             }
 
             // Also at any level while the server is on: its off switch must stay reachable.
-            if (state.shows(Feature.AI_TOOLS) || state.chrome.aiTools) {
+            if (app.orcaandroid.core.AI_MCP_ENABLED && (state.shows(Feature.AI_TOOLS) || state.chrome.aiTools)) {
                 Section(stringResource(R.string.ai_tools), summary = stringResource(if (state.chrome.aiTools) R.string.on else R.string.off)) { AiToolsSection(state, vm) }
             }
 

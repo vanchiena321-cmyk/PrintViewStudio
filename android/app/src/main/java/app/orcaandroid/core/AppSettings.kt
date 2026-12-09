@@ -312,13 +312,13 @@ class AppSettings(context: Context) {
 
     /** The local MCP server for AI clients (see `docs/mcp-tool-layer.md`); off by default. */
     var aiTools: Boolean
-        get() = prefs.getBoolean("ai_tools", false)
-        set(value) = prefs.edit().putBoolean("ai_tools", value).apply()
+        get() = AI_MCP_ENABLED && prefs.getBoolean("ai_tools", false)
+        set(value) = prefs.edit().putBoolean("ai_tools", AI_MCP_ENABLED && value).apply()
 
     /** The MCP server also listens on the local network (all interfaces), not only on 127.0.0.1. */
     var aiToolsLan: Boolean
-        get() = prefs.getBoolean("ai_tools_lan", false)
-        set(value) = prefs.edit().putBoolean("ai_tools_lan", value).apply()
+        get() = AI_MCP_ENABLED && prefs.getBoolean("ai_tools_lan", false)
+        set(value) = prefs.edit().putBoolean("ai_tools_lan", AI_MCP_ENABLED && value).apply()
 
     /** Bearer token AI clients must send; made on first use, replaced by [newAiToken]. */
     val aiToken: String

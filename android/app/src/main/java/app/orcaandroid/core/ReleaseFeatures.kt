@@ -8,3 +8,6 @@ const val PRINTER_CONNECTIONS_ENABLED = false
 
 /** First Play release: no embedded third-party model websites or their sign-in flows. */
 const val MODEL_BROWSER_ENABLED = false
+
+/** Offline-first Play beta: no AI/MCP server, including local and LAN listeners. */
+const val AI_MCP_ENABLED = false

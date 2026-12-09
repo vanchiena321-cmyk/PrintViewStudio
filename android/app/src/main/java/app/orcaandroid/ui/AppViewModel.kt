@@ -12,6 +12,7 @@ import app.orcaandroid.R
 import app.orcaandroid.ai.McpServer
 import app.orcaandroid.ai.McpTools
 import app.orcaandroid.core.AI_TOOLS_PORT
+import app.orcaandroid.core.AI_MCP_ENABLED
 import app.orcaandroid.core.ThemeMode
 import app.orcaandroid.core.Translator
 import app.orcaandroid.scad.ScadDesign
@@ -63,7 +64,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch { autoSave() }
         viewModelScope.launch { slicing.autoSlice() }
-        viewModelScope.launch { awaitReady(); if (store.settings.aiTools) setAiTools(true) }
+        if (AI_MCP_ENABLED) viewModelScope.launch { awaitReady(); if (store.settings.aiTools) setAiTools(true) }
         viewModelScope.launch {
             store.container.printerStatus.collect { s ->
                 store.update { it.copy(device = it.device.copy(printerStatus = s)) }
@@ -702,6 +703,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Switches the MCP server for AI clients on or off (and remembers it). */
     fun setAiTools(on: Boolean, lan: Boolean = store.settings.aiToolsLan) {
+        if (!AI_MCP_ENABLED) {
+            store.settings.aiTools = false
+            store.settings.aiToolsLan = false
+            mcp.stop()
+            store.update { it.copy(chrome = it.chrome.copy(aiTools = false, aiToolsLan = false, aiError = null, aiAddresses = emptyList(), aiConfirm = null)) }
+            return
+        }
         store.settings.aiTools = on
         store.settings.aiToolsLan = lan
         store.update { it.copy(chrome = it.chrome.copy(aiTools = on, aiToolsLan = lan, aiToken = store.settings.aiToken, aiError = null)) }
@@ -727,6 +735,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A new token for AI clients: the old one stops working at once. */
     fun newAiToken() {
+        if (!AI_MCP_ENABLED) return
         val token = store.settings.newAiToken()
         store.update { it.copy(chrome = it.chrome.copy(aiToken = token)) }
     }

@@ -37,6 +37,7 @@ class McpServer(private val port: Int, private val token: () -> String, private 
     /** Starts listening (on all interfaces with [lan]); throws when the port can't be bound. */
     @Synchronized
     fun start(scope: CoroutineScope, lan: Boolean) {
+        check(app.orcaandroid.core.AI_MCP_ENABLED) { "AI/MCP is disabled in this edition" }
         if (running) return
         val s = ServerSocket().apply {
             reuseAddress = true

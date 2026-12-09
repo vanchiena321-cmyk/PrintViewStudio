@@ -60,10 +60,12 @@ class FeatureLevelTest {
         for (level in FeatureLevel.entries) {
             assertFalse(at(level).shows(Feature.PRINT_SEND))
             assertFalse(at(level).shows(Feature.MODELS_TAB))
+            assertFalse(at(level).shows(Feature.AI_TOOLS))
             val summary = levelSummary(level)
             val labels = summary.shows + summary.adds + summary.hides
             assertFalse(labels.contains(Feature.PRINT_SEND.summary))
             assertFalse(labels.contains(Feature.MODELS_TAB.summary))
+            assertFalse(labels.contains(Feature.AI_TOOLS.summary))
         }
     }
 

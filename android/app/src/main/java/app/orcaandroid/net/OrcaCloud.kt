@@ -69,6 +69,7 @@ object OrcaCloud {
 
     /** The signed-in user, or null. The first call reads the stored session and refreshes it. */
     fun user(context: Context): User? {
+        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return null
         load(context)
         return synchronized(lock) { session?.user }
     }
@@ -78,6 +79,7 @@ object OrcaCloud {
      * [port] the browser sign-in (Google, GitHub, ...) redirects to.
      */
     fun loginConfig(port: Int): String {
+        check(app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) { "Cloud accounts are unavailable in this edition" }
         val verifier = b64url(randomBytes(32))
         val challenge = b64url(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
         val state = randomBytes(16).joinToString("") { "%02x".format(it) }
@@ -99,6 +101,7 @@ object OrcaCloud {
 
     /** Completes a browser sign-in: exchanges the code from the loopback redirect (exchange_auth_code). */
     fun loginWithCode(context: Context, code: String, state: String): User {
+        check(app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) { "Cloud accounts are unavailable in this edition" }
         val p = synchronized(lock) { pkce } ?: throw IOException("Orca Cloud sign-in expired, please try again")
         if (state != p.state) throw IOException("Orca Cloud sign-in failed (state mismatch)")
         val body = JSONObject().put("auth_code", code).put("code_verifier", p.verifier).toString()
@@ -112,6 +115,7 @@ object OrcaCloud {
      * tokens of an e-mail sign-in done by the page itself (change_user).
      */
     fun loginWithMessage(context: Context, data: JSONObject): User {
+        check(app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) { "Cloud accounts are unavailable in this edition" }
         val state = data.optString("state")
         val code = data.optString("code")
         if (code.isNotEmpty()) return loginWithCode(context, code, state)
@@ -222,6 +226,7 @@ object OrcaCloud {
 
     /** An authorised request on the Orca Cloud API; returns (HTTP status, body). */
     private fun apiCall(context: Context, method: String, path: String, body: String?): Pair<Int, String> {
+        check(app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) { "Cloud accounts are unavailable in this edition" }
         load(context)
         ensureFresh(context)
         var token = synchronized(lock) { session?.access } ?: throw IOException("Sign in to Orca Cloud first")
@@ -359,13 +364,14 @@ object OrcaCloud {
     private fun sessionFile(context: Context) = File(context.noBackupFilesDir, "orca_cloud/session.sec")
 
     /** The stored session in plain form, for the passphrase-encrypted app backup; null when signed out. */
-    fun exportSession(context: Context): JSONObject? = readSecret(context)
+    fun exportSession(context: Context): JSONObject? = if (app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) readSecret(context) else null
 
     /**
      * Restores a backed-up session under this device's key. Refresh tokens are single-use, so a
      * backup older than the last refresh no longer works and the next refresh signs out.
      */
     fun importSession(context: Context, secret: JSONObject) = synchronized(lock) {
+        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return@synchronized
         session = null
         loaded = false
         writeSecret(context, secret)

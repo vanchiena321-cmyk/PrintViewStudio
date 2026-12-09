@@ -86,6 +86,7 @@ object ObnCredentials {
             conf.writeText(
                 """
                 # Written by Orca-Android. See https://github.com/ClusterM/open-bamboo-networking#configuration-file
+                block_cloud = 1
                 cloud_print = lan_only
                 log_to_file = 1
                 mqtt_keep_connection = 0
@@ -93,9 +94,15 @@ object ObnCredentials {
             )
             return
         }
-        val text = conf.readText()
-        if (Regex("""(?m)^\s*mqtt_keep_connection\s*=""").containsMatchIn(text)) return
-        conf.appendText((if (text.isEmpty() || text.endsWith("\n")) "" else "\n") + "mqtt_keep_connection = 0\n")
+        val original = conf.readText()
+        var text = original
+        if (!Regex("""(?m)^\s*mqtt_keep_connection\s*=""").containsMatchIn(text))
+            text = setKey(text, "mqtt_keep_connection", "0")
+        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) {
+            text = setKey(text, "block_cloud", "1")
+            text = setKey(text, "cloud_print", "lan_only")
+        }
+        if (text != original) conf.writeText(text)
     }
 
     /**
@@ -108,6 +115,7 @@ object ObnCredentials {
 
     fun cloudSettings(context: Context): CloudSettings {
         writeDefaultConf(context)
+        if (!app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) return CloudSettings(false, false)
         val text = File(dir(context), "obn.conf").readText()
         fun value(key: String) = Regex("""(?m)^\s*$key\s*=\s*(\S+)""").find(text)?.groupValues?.get(1)?.lowercase()
         // obn's defaults: block_cloud on; the app writes cloud_print = lan_only.
@@ -120,8 +128,9 @@ object ObnCredentials {
         writeDefaultConf(context)
         val conf = File(dir(context), "obn.conf")
         var text = conf.readText()
-        text = setKey(text, "block_cloud", if (settings.cloud) "0" else "1")
-        text = setKey(text, "cloud_print", if (settings.cloud && settings.cloudPrint) "try_lan_first" else "lan_only")
+        val allowCloud = app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED && settings.cloud
+        text = setKey(text, "block_cloud", if (allowCloud) "0" else "1")
+        text = setKey(text, "cloud_print", if (allowCloud && settings.cloudPrint) "try_lan_first" else "lan_only")
         conf.writeText(text)
         ObnNative.reloadConfig()
     }

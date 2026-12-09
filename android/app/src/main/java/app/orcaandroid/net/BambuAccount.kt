@@ -19,7 +19,10 @@ object BambuAccount {
 
     private class HttpResult(val rc: Int, val http: Int, val body: String)
 
-    private fun start(context: Context): String = ObnCredentials.startAgent(context)
+    private fun start(context: Context): String {
+        check(app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) { "Cloud accounts are unavailable in this edition" }
+        return ObnCredentials.startAgent(context)
+    }
 
     /** obn's plugin version (e.g. 02.08.01.99), reported to the sign-in page like Bambu Studio's client version. */
     fun clientVersion(context: Context): String = runCatching { start(context) }.getOrDefault("02.08.01.99")

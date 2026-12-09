@@ -39,6 +39,7 @@ object AppBackup {
     private val PREFS = listOf("app_settings")
     /** Rebuilt by the app (CA bundle) or not worth keeping (log). */
     private val SKIP_OBN = setOf("cacert.pem", "obn.log")
+    private fun allowObnBackup(name: String) = CLOUD_ACCOUNTS_ENABLED || name != "obn.auth.json"
     const val MIN_PASSPHRASE = 8
     private const val ORCA_CLOUD_ENTRY = "orca_cloud/session.json"
     /** Capability settings of all plugins (PluginConfig's global layer), under filesDir. */
@@ -53,7 +54,7 @@ object AppBackup {
                 z.write(prefsToJson(context, name).toString().toByteArray())
             }
             addTree(z, "user", File(context.filesDir, "data/user"))
-            addTree(z, "obn", ObnCredentials.dir(context)) { it.name !in SKIP_OBN }
+            addTree(z, "obn", ObnCredentials.dir(context)) { it.name !in SKIP_OBN && allowObnBackup(it.name) }
             // Stored under a device-bound Keystore key, so it travels decrypted inside this encrypted zip.
             OrcaCloud.exportSession(context)?.let {
                 z.putNextEntry(ZipEntry(ORCA_CLOUD_ENTRY))
@@ -89,7 +90,8 @@ object AppBackup {
                 val name = e.name
                 when {
                     e.isDirectory -> Unit
-                    name == ORCA_CLOUD_ENTRY -> OrcaCloud.importSession(context, JSONObject(z.readBytes().decodeToString()))
+                    name == ORCA_CLOUD_ENTRY -> if (CLOUD_ACCOUNTS_ENABLED) OrcaCloud.importSession(context, JSONObject(z.readBytes().decodeToString())) else Unit
+                    name.startsWith("obn/") && !allowObnBackup(name.substringAfterLast('/')) -> Unit
                     name == PLUGIN_CONFIG_ENTRY -> File(context.filesDir, PLUGIN_CONFIG).apply { parentFile?.mkdirs() }.writeBytes(z.readBytes())
                     name.startsWith("prefs/") -> name.removePrefix("prefs/").removeSuffix(".json").takeIf { it in PREFS }
                         ?.let { prefsFromJson(context, it, JSONObject(z.readBytes().decodeToString())) }

@@ -130,7 +130,7 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
                     Entry(stringResource(R.string.danger_reset), stringResource(R.string.danger_reset_text, allowed)) { vm.presets.resetDangerAllowed() }
                 }
                 Entry(stringResource(R.string.import_presets), stringResource(R.string.import_presets_text)) { importPresets.launch(arrayOf("*/*")) }
-                Entry(stringResource(R.string.sync_cloud_presets), stringResource(R.string.sync_cloud_presets_text)) { vm.presets.syncCloudPresets() }
+                if (app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) Entry(stringResource(R.string.sync_cloud_presets), stringResource(R.string.sync_cloud_presets_text)) { vm.presets.syncCloudPresets() }
                 Entry(stringResource(R.string.compare_presets), null) { vm.presets.openEditor(EditorTarget.Preset(PresetType.PRINT, pickCompare = true)) }
                 Entry(stringResource(R.string.check_profile_updates), stringResource(R.string.check_profile_updates_text)) { vm.presets.checkProfileUpdates() }
                 ProfileUpdatesCard(state, vm)
@@ -141,7 +141,7 @@ fun MoreScreen(state: UiState, vm: AppViewModel) {
                 Section(stringResource(R.string.ai_tools), summary = stringResource(if (state.chrome.aiTools) R.string.on else R.string.off)) { AiToolsSection(state, vm) }
             }
 
-            Section(stringResource(R.string.orca_cloud)) {
+            if (app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) Section(stringResource(R.string.orca_cloud)) {
                 OrcaCloudSection(showPlugins = state.shows(Feature.PYTHON_PLUGINS))
                 Entry(stringResource(R.string.sync_orca_cloud_presets), stringResource(R.string.sync_orca_cloud_presets_text)) { vm.presets.syncOrcaCloudPresets() }
                 Entry(stringResource(R.string.upload_orca_cloud_presets), stringResource(R.string.upload_orca_cloud_presets_text)) { vm.presets.uploadOrcaCloudPresets() }

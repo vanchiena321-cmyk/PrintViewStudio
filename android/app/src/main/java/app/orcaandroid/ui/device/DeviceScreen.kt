@@ -466,8 +466,8 @@ private fun ConnectionDialog(state: UiState, vm: AppViewModel, onDismiss: () -> 
                 if (type.hasWebUi) OutlinedTextField(webUrl, { webUrl = it }, label = { Text(stringResource(R.string.web_ui_url)) },
                     placeholder = { Text(url) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (type == HostType.BAMBU) Text(stringResource(R.string.bambu_lan_hint), style = MaterialTheme.typography.bodySmall)
-                if (type == HostType.BAMBU_SIGNED) { ObnCredentialsSection(); CloudSection() }
-                if (bambu) BambuAccountSection { p ->
+                if (type == HostType.BAMBU_SIGNED) { ObnCredentialsSection(); if (app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) CloudSection() }
+                if (bambu && app.orcaandroid.core.CLOUD_ACCOUNTS_ENABLED) BambuAccountSection { p ->
                     // A cloud-bound printer prints only with signed commands; the IP comes from discovery when found.
                     type = HostType.BAMBU_SIGNED
                     serial = p.serial

@@ -29,3 +29,6 @@ Do not import absent filament-vector entries as per-slot overrides. During selec
 
 ## 0.20.6-beta: responsive Home layout
 Primary buttons stack at phone widths and large system font scales, with equal-width rows only when space permits. Home and workshop action cards adapt similarly. Preserve existing labels, actions and new-project confirmation; no forced small fonts or clipped one-line labels. Move padding into the scrolling list content. Check portrait, landscape, English/Vietnamese and Android font scales 1.0, 1.3 and 2.0 on a device.
+
+## 0.20.7-beta: offline-first account profile
+Disable Bambu Account and Orca Cloud UI, preset synchronization, and Bambu cloud fallback/printing using CLOUD_ACCOUNTS_ENABLED. Keep LAN host choices including signed LAN (credentials still required), local presets and model browsing. Enforce block_cloud and lan_only on existing OBN configs; guard account entry points and prevent exporting/restoring known cloud session files. Existing credentials on upgraded devices are not deleted. Third-party websites remain separate and can require their own accounts. Test fresh install, upgrade from cloud-enabled settings, backup restore, LAN printer connections, offline slice, and review instructions before Play submission.
